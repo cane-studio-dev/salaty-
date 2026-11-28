@@ -339,3 +339,27 @@ nav.bottom button .dot{position:absolute;top:0;right:50%;margin-right:-22px;min-
 @media (prefers-reduced-motion:reduce){.vwm{animation:none}}
 
 .sig span.ar{font-family:inherit;font-weight:600;font-size:11.5px;letter-spacing:0;direction:rtl;opacity:.8}
+
+/* player */
+.vbox.yt iframe{pointer-events:none}
+.vtap{position:absolute;inset:0 0 44px 0;z-index:2;cursor:pointer}
+.vcover{position:absolute;inset:0;z-index:3;background:linear-gradient(160deg,#0c3b2e,#071d17);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.vbox.yt.playing .vcover{display:none}
+.vplayico{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.7);color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;padding-right:0}
+.vctl{position:absolute;z-index:4;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;gap:8px;padding:0 8px;background:linear-gradient(transparent,rgba(0,0,0,.72));direction:ltr;color:#fff}
+.vctl .vb{flex:none;width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:16px;cursor:pointer}
+.vctl .vt{flex:none;font-size:11.5px;min-width:34px;text-align:center}
+.vseek{flex:1;min-width:0;accent-color:#d8b45a;height:4px}
+.vbox .vfs{display:none}
+.vbox.yt .vtap{bottom:44px}
+.vbox:not(.yt) .vfs{display:block}
+/* support */
+.supbtn{border:0;border-radius:999px;padding:11px 26px;font:inherit;font-weight:800;font-size:14.5px;color:#4a3300;background:linear-gradient(135deg,#f3d98b,#d8b45a);box-shadow:0 6px 18px rgba(216,180,90,.35);cursor:pointer}
+.suphead{text-align:center;margin:-4px -4px 10px;padding:18px 12px 14px;border-radius:18px;background:linear-gradient(160deg,#0f4a39,#0a2a21);color:#fff}
+.suphead h2{margin:6px 0 0;font-size:19px;line-height:1.7;color:#fff}
+.supheart{font-size:34px}
+.suptext{line-height:2;font-size:14.5px}
+.supway{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--border);background:var(--card)}
+.supnum{font-size:19px;font-weight:800;letter-spacing:.04em;margin:2px 0;text-align:left}
+.supdon{display:flex;flex-wrap:wrap;gap:6px}
+.supdon span{padding:4px 12px;border-radius:999px;background:var(--border);font-size:13px}

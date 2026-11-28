@@ -18,7 +18,7 @@
   const wrap = (inner, cov) => `<div class="vbox" oncontextmenu="return false">${inner}${cov ? '<div class="vcov t"></div><div class="vcov b"></div>' : ''}<div class="vwm"><img src="logo.svg" alt=""><span>صلاتي</span></div><button class="vfs" data-act="vidFs" aria-label="ملء الشاشة">⛶</button></div>`;
   const player = v => {
     const y = ytId(v.url), d = driveId(v.url), u = safeUrl(v.url);
-    if (y) return wrap(`<iframe src="https://www.youtube-nocookie.com/embed/${y}?rel=0&playsinline=1&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&cc_load_policy=0&origin=${encodeURIComponent(location.origin)}&widget_referrer=${encodeURIComponent(location.href.split("#")[0])}" allow="encrypted-media" referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>`, true);
+    if (y) return `<div class="vbox yt" oncontextmenu="return false"><iframe src="https://www.youtube-nocookie.com/embed/${y}?controls=0&rel=0&playsinline=1&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&cc_load_policy=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe><div class="vtap" data-act="vidPP"></div><div class="vcover" data-act="vidPP"><div class="vplayico">▶</div></div><div class="vwm"><img src="logo.svg" alt=""><span>صلاتي</span></div><div class="vctl"><button data-act="vidPP" class="vb" id="vpp">▶</button><span class="vt num" id="vcur">٠:٠٠</span><input type="range" class="vseek" id="vseek" min="0" max="100" value="0" step="0.1" aria-label="التقدم"><span class="vt num" id="vdur">٠:٠٠</span><button class="vb" data-act="vidMute" id="vmu">🔊</button><button class="vb" data-act="vidFs">⛶</button></div></div>`;
     if (d) return wrap(`<iframe src="https://drive.google.com/file/d/${d}/preview" allow="autoplay" loading="lazy"></iframe>`);
     if (isFile(v) && u) return wrap(`<video src="${E(u)}" controls controlsList="nofullscreen nodownload" disablepictureinpicture playsinline preload="metadata"></video>`);
     return u ? `<a class="btn block" href="${E(u)}" target="_blank" rel="noopener">فتح الرابط 🔗</a>` : '<div class="empty">الرابط غير صالح.</div>';
@@ -32,6 +32,32 @@
   };
   document.addEventListener('fullscreenchange', () => { document.querySelectorAll('.vbox').forEach(x => x.classList.toggle('infs', x === document.fullscreenElement)); });
 
+
+  /* ---------- مشغّل يوتيوب الخاص بالمنصة (بدون واجهة يوتيوب) ---------- */
+  let Y = null;
+  const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return N(Math.floor(t / 60)) + ':' + N(String(t % 60).padStart(2, '0')); };
+  const ytCmd = (f, a) => { if (Y && Y.f.contentWindow) Y.f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args: a || [] }), '*'); };
+  const ytPaint = () => {
+    if (!Y) return; const b = Y.b, playing = Y.st === 1 || Y.st === 3;
+    b.classList.toggle('playing', playing); const pp = $('#vpp', b); if (pp) pp.textContent = playing ? '❚❚' : '▶';
+    const ico = $('.vplayico', b); if (ico) ico.textContent = Y.st === 0 ? '↻' : '▶';
+    const sk = $('#vseek', b); if (sk && !Y.drag) { sk.max = Y.dur || 100; sk.value = Y.cur || 0; } const c = $('#vcur', b), d = $('#vdur', b); if (c) c.textContent = fmt(Y.cur); if (d) d.textContent = fmt(Y.dur);
+  };
+  const ytMsg = e => {
+    if (!Y || e.source !== Y.f.contentWindow) return; let m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; } if (!m) return; Y.ready = true;
+    if (m.event === 'onStateChange') Y.st = m.info; else if (m.event === 'infoDelivery' && m.info) { if (m.info.playerState !== undefined) Y.st = m.info.playerState; if (m.info.currentTime !== undefined) Y.cur = m.info.currentTime; if (m.info.duration) Y.dur = m.info.duration; }
+    ytPaint();
+  };
+  const ytStop = () => { if (Y) { clearInterval(Y.iv); window.removeEventListener('message', ytMsg); Y = null; } };
+  const ytInit = () => {
+    ytStop(); const b = $('.vbox.yt'); if (!b) return; const f = $('iframe', b); Y = { b, f, st: -1, cur: 0, dur: 0, ready: false, drag: false };
+    const hello = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) { } };
+    f.addEventListener('load', hello); Y.iv = setInterval(() => { if (!Y.ready) hello(); }, 600); window.addEventListener('message', ytMsg);
+    const sk = $('#vseek', b); sk.addEventListener('input', () => { Y.drag = true; $('#vcur', b).textContent = fmt(sk.value); }); sk.addEventListener('change', () => { ytCmd('seekTo', [+sk.value, true]); Y.cur = +sk.value; Y.drag = false; });
+    const prev = SL._onClose; SL._onClose = () => { ytStop(); if (prev) prev(); };
+  };
+  SL.act.vidPP = () => { if (!Y) return; if (Y.st === 1 || Y.st === 3) ytCmd('pauseVideo'); else { if (Y.st === 0) ytCmd('seekTo', [0, true]); ytCmd('playVideo'); } };
+  SL.act.vidMute = el => { if (!Y) return; Y.muted = !Y.muted; ytCmd(Y.muted ? 'mute' : 'unMute'); el.textContent = Y.muted ? '🔇' : '🔊'; };
   const watched = id => !!(SL.actGet()['v_' + id] || {}).done;
   const row = v => `<div class="prow ${watched(v.id) ? 'done' : ''}" data-act="vidOpen" data-id="${E(v.id)}" style="cursor:pointer;align-items:center">${thumb(v) ? `<div class="vth">${thumb(v)}</div>` : `<div class="ic">${kindIcon(v)}</div>`}<div class="grow"><div class="nm" style="font-size:15.5px;line-height:1.5">${E(v.title)}</div><div class="tm">${E(v.cat || '')}${v.desc ? ' · ' + E(v.desc.slice(0, 50)) : ''}</div></div><span class="badge ${watched(v.id) ? 'ok' : 'acc'}">${watched(v.id) ? '✓ شاهدته' : 'شاهد'}</span></div>`;
 
@@ -48,7 +74,7 @@
     const staff = SL.isStaff && SL.isStaff();
     ui.sheet(`<h2 style="margin:0 0 8px;font-size:19px;line-height:1.6">${E(v.title)}</h2>${player(v)}${v.desc ? `<div class="small" style="line-height:1.9;margin-top:10px;white-space:pre-wrap">${E(v.desc)}</div>` : ''}
       ${staff ? '' : `<button class="btn block" style="margin-top:12px" data-act="vidDone" data-id="${E(v.id)}" ${watched(v.id) ? 'disabled' : ''}>${watched(v.id) ? '✓ سجّلت مشاهدتك' : 'شاهدته ✓ (+٣ نقاط)'}</button>`}`);
-    SL._onClose = () => SL.render(true);
+    SL._onClose = () => SL.render(true); ytInit();
   };
   SL.act.vidDone = el => {
     const v = vids().find(x => x.id === el.dataset.id); if (!v || watched(v.id)) return;
