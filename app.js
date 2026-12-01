@@ -69,7 +69,7 @@
   };
 
   /* ---------- الغلاف ---------- */
-  const NAV_STUDENT = [['home', '🏠', 'الرئيسية'], ['wird', '📖', 'الورد'], ['adhkar', '📿', 'الأذكار'], ['duas', '🤲', 'الأدعية'], ['honor', '🏆', 'الشرف'], ['messages', '💬', 'الرسائل'], ['settings', '⚙️', 'الإعدادات']];
+  const NAV_STUDENT = [['home', '🏠', 'الرئيسية'], ['wird', '📖', 'الورد'], ['adhkar', '📿', 'الأذكار'], ['duas', '🤲', 'الأدعية'], ['honor', '🏆', 'الشرف'], ['achv', '👤', 'ملفي'], ['settings', '⚙️', 'الإعدادات']];
   const NAV_STAFF = [['admin', '🛠️', 'الإدارة'], ['honor', '🏆', 'الشرف'], ['messages', '💬', 'الرسائل'], ['settings', '⚙️', 'الإعدادات']];
   const seenKey = () => isStaff() ? 'smsgSeen' : 'msgSeen';
   const unreadList = () => { const seen = SL.load(seenKey(), 0); return (isStaff() ? SL.cache.staffMsgs : SL.cache.msgs || []).filter(m => m.ts > seen); };

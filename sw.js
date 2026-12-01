@@ -1,5 +1,5 @@
 /* صلاتي — Service Worker: يخزّن التطبيق كاملاً ليعمل بدون إنترنت */
-const VER = 'salaty-v1.13.0';
+const VER = 'salaty-v1.14.0';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './style.css',
   './config.js', './duas.js', './core.js', './sync.js', './app.js', './admin.js', './mushaf.js', './extras.js', './amal.js', './videos.js', './support.js', './honors.js', './adhkar2.js', './firebase-storage-compat.js', './quran.js', './boot.js',

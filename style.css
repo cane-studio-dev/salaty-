@@ -363,3 +363,137 @@ nav.bottom button .dot{position:absolute;top:0;right:50%;margin-right:-22px;min-
 .supnum{font-size:19px;font-weight:800;letter-spacing:.04em;margin:2px 0;text-align:left}
 .supdon{display:flex;flex-wrap:wrap;gap:6px}
 .supdon span{padding:4px 12px;border-radius:999px;background:var(--border);font-size:13px}
+
+/* honors */
+.bdg{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px 0 6px;border-radius:999px;font-size:11px;font-weight:800;line-height:1;white-space:nowrap;border:1.5px solid var(--bc);background:color-mix(in srgb,var(--bc) 16%,transparent);color:var(--text)}
+.bdg b{font-size:13px;font-weight:400}.bdg i{font-style:normal;font-size:10.5px}
+.bdg.r0{--bc:#cd7f32}.bdg.r1{--bc:#b6bfc9}.bdg.r2{--bc:#f5c542}.bdg.r3{--bc:#2ecc71}.bdg.r4{--bc:#4fd1ff;box-shadow:0 0 6px rgba(79,209,255,.45)}
+.bdg.r5{--bc:#c77dff;box-shadow:0 0 9px rgba(199,125,255,.65);animation:bglow 2.4s ease-in-out infinite}.bdg.off{opacity:.38;filter:grayscale(1)}
+@keyframes bglow{50%{box-shadow:0 0 15px rgba(199,125,255,.95)}}
+.bdgrow{display:flex;flex-wrap:wrap;gap:5px}
+.hsecs details{border-bottom:1px solid var(--border);padding:9px 0}.hsecs details:last-child{border:0}
+.hsecs summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;padding:2px 0}.hsecs summary::-webkit-details-marker{display:none}
+.hsecs details>.bdgrow{margin-top:8px;max-height:150px;overflow:auto}
+.statg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stile{text-align:center;padding:8px 2px;border-radius:12px;background:var(--border)}.stile b{display:block;font-size:17px}.stile small{font-size:10.5px;opacity:.75}
+.hav{position:relative;width:var(--s);height:var(--s);flex:none;border-radius:50%;padding:0}
+.havin{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#222}.havin img{width:100%;height:100%;object-fit:cover;display:block}
+.avp{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:calc(var(--s,44px)*.5)}
+.hav.fr1,.hav.fr2,.hav.fr3,.hav.frn{padding:3px}
+.hav.fr1{background:conic-gradient(from 0deg,#fff3b0,#f5b800,#b8860b,#ffe066,#f5b800,#fff3b0);box-shadow:0 0 14px rgba(245,184,0,.85);animation:frglow 2.6s ease-in-out infinite}
+.hav.fr2{background:conic-gradient(from 0deg,#fff,#aab4bf,#e8edf2,#8b97a3,#fff);box-shadow:0 0 12px rgba(200,210,220,.8)}
+.hav.fr3{background:conic-gradient(from 0deg,#f0b27a,#a0521d,#e08f4f,#7a3b10,#f0b27a);box-shadow:0 0 11px rgba(205,127,50,.75)}
+.hav.frn{background:linear-gradient(135deg,#34d399,#0f766e);box-shadow:0 0 9px rgba(52,211,153,.6)}
+@keyframes frglow{50%{box-shadow:0 0 24px rgba(255,200,40,1)}}
+.crown{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:calc(var(--s)*.42);font-style:normal;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));z-index:2}
+.hr2{display:flex;align-items:center;gap:10px;padding:10px 8px;margin-top:6px}.hr2.top1{padding-top:22px}.hr2 .rk{width:26px;text-align:center;flex:none}
+.avgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.avbtn{border:2px solid transparent;border-radius:50%;padding:0;aspect-ratio:1;background:none;cursor:pointer;overflow:hidden}.avbtn.on{border-color:#d8b45a}.avbtn .avp{font-size:22px;border-radius:50%}
+.bggrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.bgt{height:74px;border:2px solid var(--border);border-radius:14px;cursor:pointer;color:#fff;font:inherit;font-weight:700;font-size:13px;display:flex;align-items:flex-end;padding:6px 8px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.ringp{width:110px;height:110px;margin:0 auto 6px;border-radius:50%;background:conic-gradient(#d8b45a var(--p),var(--border) 0);display:flex;align-items:center;justify-content:center;position:relative}
+.ringp:before{content:'';position:absolute;inset:11px;border-radius:50%;background:var(--card)}.ringp b{position:relative;font-size:22px}
+
+/* ================= سمات بتصميمات مختلفة تماماً ================= */
+/* ١) الحديقة الخضراء: هيدر أخضر منحني + بطاقات كبيرة ناعمة + شريط سفلي عائم */
+[data-theme=light] header.top{background:linear-gradient(135deg,#12906a,#0a4a38);color:#fff;border:0;border-radius:0 0 28px 28px;box-shadow:0 10px 26px rgba(10,63,49,.3)}
+[data-theme=light] header.top .brand{color:#f6e3a1}
+[data-theme=light] header.top .iconbtn,[data-theme=light] header.top .chip{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.25);color:#fff}
+[data-theme=light] #page{padding-top:18px}
+[data-theme=light] .card{border:0;border-radius:28px;box-shadow:0 10px 30px rgba(15,107,80,.11)}
+[data-theme=light] .prow{border:0;border-radius:22px;box-shadow:0 5px 16px rgba(15,107,80,.09);border-inline-start:7px solid var(--accent2)}
+[data-theme=light] .prow.done{border-inline-start-color:var(--ok)}
+[data-theme=light] .prow .ic{border-radius:50%;background:#e9f4ee}
+[data-theme=light] .btn{border-radius:99px;background:linear-gradient(135deg,#14a07a,#0a5a43);box-shadow:0 6px 16px rgba(14,122,90,.3)}
+[data-theme=light] .btn.sec{background:var(--card2);color:var(--text);box-shadow:none}
+[data-theme=light] .btn.bad{background:var(--bad)}
+[data-theme=light] .seg{border-radius:99px}[data-theme=light] .seg button{border-radius:99px}
+[data-theme=light] nav.bottom{left:12px;right:12px;bottom:10px;border-radius:32px;border:0;background:#fff;box-shadow:0 14px 36px rgba(10,63,49,.25);padding:6px}
+[data-theme=light] nav.bottom button.on{background:#e3f3ea;border-radius:22px}
+[data-theme=light] nav.bottom .sig{display:none}
+
+/* ٢) الداكن الفخم: خطوط ذهبية رفيعة وحواف حادة وعناوين أميري */
+[data-theme=dark] header.top{background:#08080a;border-bottom:1px solid var(--accent)}
+[data-theme=dark] .card:not(.hero):not(.hero-fajr){background:linear-gradient(180deg,#18181e,#111115);border:1px solid #3a3322;border-top:2px solid var(--accent);border-radius:5px;box-shadow:none}
+[data-theme=dark] .card,[data-theme=dark] .hero,[data-theme=dark] .hero-fajr{border-radius:5px}
+[data-theme=dark] .card h2,[data-theme=dark] .card h3{font-family:'Amiri',serif;color:var(--accent2);letter-spacing:.4px}
+[data-theme=dark] .prow{border-radius:4px;border:1px solid #33301f;box-shadow:none}
+[data-theme=dark] .prow .ic{border-radius:3px;border:1px solid var(--accent);background:transparent}
+[data-theme=dark] .btn{border-radius:3px;background:transparent;color:var(--accent2);border:1px solid var(--accent);letter-spacing:.4px}
+[data-theme=dark] .btn:hover{background:var(--accent);color:var(--on);filter:none}
+[data-theme=dark] .btn.sec{background:var(--card2);color:var(--text);border-color:var(--border)}
+[data-theme=dark] .btn.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+[data-theme=dark] .seg,[data-theme=dark] .seg button{border-radius:3px}
+[data-theme=dark] nav.bottom{background:#08080a;border-top:1px solid var(--accent)}
+[data-theme=dark] nav.bottom button{border-radius:0}
+[data-theme=dark] nav.bottom button.on{box-shadow:inset 0 -2px 0 var(--accent);background:rgba(217,178,92,.06)}
+
+/* ٣) الشتوي الدافئ: ورق وحواف سميكة وظلال مصمتة كدفتر ملاحظات */
+[data-theme=winter] body{background:radial-gradient(rgba(140,74,47,.13) 1px,transparent 1.6px) 0 0/18px 18px,linear-gradient(180deg,#f3e6d0,#ead7b9)}
+[data-theme=winter] header.top{background:#8c4a2f;color:#ffe9c9;border-bottom:5px double #e2cdac}
+[data-theme=winter] header.top .brand{color:#ffe9c9}
+[data-theme=winter] header.top .iconbtn{background:#a85d3d;border-color:#5a2e1c;color:#fff}
+[data-theme=winter] header.top .chip{background:#a85d3d;border-color:#5a2e1c;color:#ffe9c9}
+[data-theme=winter] .card:not(.hero):not(.hero-fajr){border:2px solid #7a3f26;border-radius:14px;box-shadow:5px 5px 0 rgba(122,63,38,.35)}
+[data-theme=winter] .card.hero,[data-theme=winter] .hero-fajr{border:2px solid #5a2e1c;border-radius:14px;box-shadow:5px 5px 0 rgba(90,46,28,.45)}
+[data-theme=winter] .prow{border:2px solid #b98a5e;border-radius:12px;box-shadow:3px 3px 0 rgba(122,63,38,.25)}
+[data-theme=winter] .btn{border-radius:10px;border:2px solid #5a2e1c;box-shadow:3px 3px 0 #5a2e1c}
+[data-theme=winter] .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #5a2e1c}
+[data-theme=winter] .btn.sec{background:#f3e4cb;color:#4a2e1f}
+[data-theme=winter] .card h2,[data-theme=winter] .card h3{font-family:'Amiri',serif;font-size:19px}
+[data-theme=winter] nav.bottom{background:#8c4a2f;border:0;border-top:5px double #e2cdac}
+[data-theme=winter] nav.bottom button{color:#e8cfae}
+[data-theme=winter] nav.bottom button.on{color:#fff;background:rgba(255,255,255,.16)}
+[data-theme=winter] .sig{color:#e8cfae}
+
+/* ٤) الفجر الهادئ: زجاج شفاف وتدرجات بنفسجية وكبسولات */
+[data-theme=dawn] header.top{background:rgba(255,255,255,.35);border:0;box-shadow:0 4px 24px rgba(111,111,224,.12)}
+[data-theme=dawn] .card:not(.hero):not(.hero-fajr){background:rgba(255,255,255,.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.85);border-radius:34px;box-shadow:0 16px 40px rgba(111,111,224,.18)}
+[data-theme=dawn] .card.hero,[data-theme=dawn] .hero-fajr{border-radius:34px}
+[data-theme=dawn] .prow{border-radius:28px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(12px)}
+[data-theme=dawn] .prow .ic{border-radius:50%;background:linear-gradient(135deg,#e6e8ff,#f6e3ff)}
+[data-theme=dawn] .btn{border-radius:99px;background:linear-gradient(135deg,#6f6fe0,#c08be0);box-shadow:0 8px 20px rgba(111,111,224,.35)}
+[data-theme=dawn] .btn.sec{background:rgba(255,255,255,.7);color:var(--text);box-shadow:none}
+[data-theme=dawn] .btn.bad{background:var(--bad)}
+[data-theme=dawn] .seg,[data-theme=dawn] .seg button{border-radius:99px}
+[data-theme=dawn] nav.bottom{left:14px;right:14px;bottom:10px;border-radius:99px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);box-shadow:0 14px 36px rgba(111,111,224,.28);padding:6px 10px}
+[data-theme=dawn] nav.bottom button.on{background:linear-gradient(135deg,rgba(111,111,224,.16),rgba(192,139,224,.2));border-radius:99px}
+[data-theme=dawn] nav.bottom .sig{display:none}
+
+/* ٥) المسجد الزمردي: قباب وإطارات ذهبية مزدوجة */
+[data-theme=emerald] header.top{background:#06382a;border-bottom:4px double var(--accent)}
+[data-theme=emerald] .card:not(.hero):not(.hero-fajr){border:1px solid #b99a4a;outline:1px solid rgba(217,182,96,.35);outline-offset:-7px;border-radius:70px 70px 20px 20px/30px 30px 20px 20px;padding-top:26px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+[data-theme=emerald] .card.hero,[data-theme=emerald] .hero-fajr{border-radius:70px 70px 20px 20px/30px 30px 20px 20px;border:1px solid #b99a4a;padding-top:26px}
+[data-theme=emerald] .card h2,[data-theme=emerald] .card h3{text-align:center;font-family:'Amiri',serif;color:var(--accent);font-size:19px}
+[data-theme=emerald] .prow{border-radius:18px;border:1px solid #b99a4a;background:linear-gradient(90deg,rgba(217,182,96,.08),transparent)}
+[data-theme=emerald] .prow .ic{border-radius:50% 50% 12px 12px;background:rgba(217,182,96,.14)}
+[data-theme=emerald] .btn{border-radius:12px;background:linear-gradient(180deg,#f0d78c,#c4a04a);color:#0a2a20;border:1px solid #8f7430;box-shadow:0 3px 0 #8f7430}
+[data-theme=emerald] .btn:active{transform:translateY(3px);box-shadow:none}
+[data-theme=emerald] .btn.sec{background:var(--card2);color:var(--text);border-color:#1b6350;box-shadow:none}
+[data-theme=emerald] .btn.bad{background:var(--bad);color:#fff;border-color:var(--bad);box-shadow:none}
+[data-theme=emerald] nav.bottom{background:#06382a;border-top:4px double var(--accent)}
+[data-theme=emerald] nav.bottom button.on{background:rgba(217,182,96,.16);border-radius:30px 30px 8px 8px}
+
+/* ٦) القراءة الليلية: بلا بطاقات، قوائم هادئة بخطوط فاصلة */
+[data-theme=night] body{line-height:1.9}
+[data-theme=night] header.top{background:transparent;border:0;backdrop-filter:none}
+[data-theme=night] #page{gap:6px}
+[data-theme=night] .card:not(.hero):not(.hero-fajr){background:transparent;border:0;border-bottom:1px solid #3a3126;border-radius:0;box-shadow:none;padding:16px 2px}
+[data-theme=night] .card.hero,[data-theme=night] .hero-fajr{background:none;border:0;border-inline-start:3px solid var(--accent);border-radius:0;color:var(--accent2);box-shadow:none;padding:10px 14px}
+[data-theme=night] .hero::after{display:none}
+[data-theme=night] .prow{border:0;border-bottom:1px solid #3a3126;border-radius:0;background:transparent;box-shadow:none;padding:12px 2px}
+[data-theme=night] .prow .ic{background:none;font-size:22px}
+[data-theme=night] .prow.open{box-shadow:none;animation:none;border-bottom:1px solid var(--accent)}
+[data-theme=night] .btn{border:0;border-bottom:2px solid var(--accent);border-radius:0;background:none;color:var(--accent2);padding:10px 8px}
+[data-theme=night] .btn.sec{color:var(--muted);border-bottom-color:var(--border);background:none}
+[data-theme=night] .btn.bad{background:none;color:var(--bad);border-bottom-color:var(--bad)}
+[data-theme=night] .seg,[data-theme=night] .seg button{border-radius:0;background:none;border-color:transparent}
+[data-theme=night] .seg button.on{background:none;color:var(--accent2);box-shadow:inset 0 -2px 0 var(--accent)}
+[data-theme=night] nav.bottom{background:#1a1612;border-top:1px solid #3a3126}
+[data-theme=night] nav.bottom button{font-size:0}
+[data-theme=night] nav.bottom button.on{font-size:11.5px}
+[data-theme=night] nav.bottom button .i{font-size:22px}
+[data-theme=night] nav.bottom .sig{display:none}
+
+/* صفحة ملفي */
+.pfhead{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.pfhead .nm{font-size:21px;font-weight:800}
+.pfbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.pfbtns button{padding:10px 4px;font-size:13px;flex-direction:column;gap:2px}
