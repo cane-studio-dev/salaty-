@@ -29,8 +29,8 @@
   SL.aFilter = 'all'; SL.aSort = 'name';
   const ctx = () => {
     const dk = SL.aDate || SL.dkey(), docs = dayDocs(dk), us = users(), now = Date.now(), isToday = dk === SL.dkey();
-    const t = SL.timesFor(SL.fromKey(dk)), W = (window.APP_CFG.windowMin || 90) * 60000;
-    const state = id => !isToday ? 'closed' : now < t[id] ? 'upcoming' : now <= t[id] + W ? 'open' : 'closed';
+    const t = SL.timesFor(SL.fromKey(dk)), W = SL.winMs('dhuhr');
+    const state = id => !isToday ? 'closed' : now < t[id] ? 'upcoming' : now <= t[id] + SL.winMs(id) ? 'open' : 'closed';
     const wdSet = new Set((SL.cache.wirdDone || []).map(w => w.sid));
     return { dk, docs, us, now, isToday, t, W, state, wdSet, openP: isToday ? SL.PRAYERS.find(p => state(p.id) === 'open') : null };
   };
@@ -101,6 +101,7 @@
       <div class="hint" style="margin:12px 0 6px">آخر ٧ أيام (عدد الصلوات)</div><div class="wkrow">${week}</div>
       <div class="stat" style="margin-top:12px"><div><b>${N(a.cnt)}</b>صلاة بالدورة</div><div><b>${N(a.mosque)}</b>في المسجد</div><div><b>${N(a.pts)}</b>نقطة</div></div>
       <div class="hint" style="margin:10px 0">ورد اليوم: ${C.wdSet.has(u.sid) ? '✓ أتمّه' : 'لم يُتمّه بعد'}</div>
+      ${SL.pEditBtn ? SL.pEditBtn(u) : ''}
       <div class="row"><button class="btn grow" data-act="msgTo" data-s="${u.sid}">✉️ مراسلة</button><a class="btn sec" href="tel:${E(u.phone)}">📞 اتصال</a><button class="btn sec" data-act="closeSheet">إغلاق</button></div>`);
   };
   SL.act.msgTo = el => { ui.close(); SL.msgTarget = el.dataset.s; SL.tab = 'messages'; SL.shell(); };
@@ -225,7 +226,7 @@
       let us = users(); if (!us.length) { const uS = await SL.getOnce(db().collection('users')); us = SL.snapArr(uS).filter(u => u.role === 'student'); }
       if (sel !== 'all') us = us.filter(u => u.sid === sel);
       const now = Date.now(), todayK = SL.dkey(), dates = []; for (let d = new Date(y, m - 1, 1); SL.dkey(d) <= to && SL.dkey(d) <= todayK; d = SL.addDays(d, 1)) dates.push(SL.dkey(d));
-      const W = (window.APP_CFG.windowMin || 90) * 60000, expectedFor = dk => dk < todayK ? 5 : SL.PRAYERS.filter(p => SL.timesFor(SL.fromKey(dk))[p.id] + W < now).length;
+      const expectedFor = dk => dk < todayK ? 5 : SL.PRAYERS.filter(p => SL.timesFor(SL.fromKey(dk))[p.id] + SL.winMs(p.id) < now).length;
       const dm = {}; days.forEach(d => { (dm[d.sid] = dm[d.sid] || {})[d.date] = d.p || {}; });
       const acm = {}; acts.forEach(d => { const s = acm[d.sid] || (acm[d.sid] = { dh: 0, ad: 0, du: 0, qr: 0 }), z = zSum(d.z || {}); s.dh += z.dh; s.ad += z.ad; s.du += z.du; s.qr += z.qr; });
       const wdm = {}; wds.forEach(w => { (wdm[w.sid] = wdm[w.sid] || {})[w.date] = w.ts; });

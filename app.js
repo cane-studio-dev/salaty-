@@ -85,7 +85,7 @@
   };
   const shell = () => {
     const staff = isStaff(), nav = staff ? NAV_STAFF : NAV_STUDENT;
-    if (!nav.some(n => n[0] === SL.tab) && SL.tab !== 'messages' && !(SL.tab === 'videos' && !staff)) SL.tab = nav[0][0];
+    if (!nav.some(n => n[0] === SL.tab) && SL.tab !== 'messages' && !(['videos', 'achv'].includes(SL.tab) && !staff)) SL.tab = nav[0][0];
     const un = unreadCount();
     root.innerHTML = `
       ${SL.demo ? '<div class="preview-bar"><span>👁️ وضع المعاينة — هكذا يرى الطالب التطبيق</span><button class="btn sm sec" data-act="exitPreview">خروج</button></div>' : ''}
@@ -181,9 +181,11 @@
     }
     return compact && h ? `<div class="cardrow">${h}</div>` : h;
   }
+  // هل في عمليات معلّقة لم تصل للسحابة بعد؟ (تظهر علامة ⏳ على الصلوات المسجّلة بدون نت)
+  const pendingDay = rec => !SL.demo && SL.cloud && SL.cloud.enabled && SL.load('outbox', []).some(o => o.col === 'days' && o.data && o.data.p && Object.values(o.data.p).some(x => x && x.ts === rec.ts));
   const prayerRow = s => {
     let right = '';
-    if (s.st === 'done') right = `<span class="badge ${s.rec.sus ? 'bad' : 'ok'}">${s.rec.sus ? '⚠️ مسجد — غير صادق' : '✓ ' + (s.rec.where === 'mosque' ? 'في المسجد 🕌' : 'في البيت 🏠')}</span><div class="tm">${SL.fmtTime(s.rec.ts)}${s.rec.delay != null ? ' · بعد ' + N(s.rec.delay) + ' د' : ''}</div>`;
+    if (s.st === 'done') right = `<span class="badge ${s.rec.sus ? 'bad' : 'ok'}">${s.rec.sus ? '⚠️ مسجد — غير صادق' : '✓ ' + (s.rec.where === 'mosque' ? 'في المسجد 🕌' : 'في البيت 🏠')}</span><div class="tm">${SL.fmtTime(s.rec.ts)}${s.rec.delay != null ? ' · بعد ' + N(s.rec.delay) + ' د' : ''}${s.rec.manual ? ' · ✍️ سجّلتها الإدارة' : ''}</div>${pendingDay(s.rec) ? '<div class="small" style="color:var(--warn,#b45309)">⏳ بانتظار الإرسال للإدارة</div>' : ''}`;
     else if (s.st === 'open') right = `<button class="btn sm" data-act="pray" data-p="${s.id}">سجّلت صلاتي ✓</button><div class="tm">يُغلق بعد <b class="num" data-cd="win" data-at="${s.end}">${SL.fmtDur(s.end - Date.now())}</b></div>`;
     else if (s.st === 'upcoming') right = `<span class="badge">بعد <span class="num" data-cd="until" data-at="${s.at}">${SL.fmtDur(s.at - Date.now())}</span></span>`;
     else right = '<span class="badge bad">فاتت · أُغلق التسجيل</span>';
@@ -205,7 +207,7 @@
         <div class="sub">أتممت اليوم <b>${N(doneN)}</b> من ٥ صلوات</div></div>
       ${installCard()}${heroCards(allDays(), true)}
       <div class="plist">${states.map(prayerRow).join('')}</div>
-      ${SL.extrasHome ? SL.extrasHome() : ''}${SL.amalHome ? SL.amalHome() : ''}${SL.videosHome ? SL.videosHome() : ''}${SL.mushafCard ? SL.mushafCard() : ''}${dhikrBoard()}${sduaCards()}${quranCard()}
+      ${SL.extrasHome ? SL.extrasHome() : ''}${SL.honorsHome ? SL.honorsHome() : ''}${SL.amalHome ? SL.amalHome() : ''}${SL.videosHome ? SL.videosHome() : ''}${SL.mushafCard ? SL.mushafCard() : ''}${dhikrBoard()}${sduaCards()}${quranCard()}
       <div class="card"><div class="row"><h3 class="grow">📖 ورد اليوم</h3>${wdone ? '<span class="badge ok">✓ أتممته</span>' : wird ? '<span class="badge acc">جديد</span>' : ''}</div>
         ${wird ? `<div class="muted small" style="margin-bottom:8px">${E(wird.title || '')}</div><button class="btn block ${wdone ? 'sec' : ''}" data-act="tab" data-t="wird">${wdone ? 'عرض الورد' : 'اقرأ الورد وسجّل إتمامه'}</button>` : '<div class="empty" style="padding:6px">لم تنشر الإدارة ورد اليوم بعد.</div>'}</div>
       ${(SL.cache.ann || []).filter(a => a.kind !== 'honor' && a.show !== false).slice(0, 8).map(a => { const k = POST_KINDS[a.kind] || POST_KINDS.announce, hd = a.kind === 'hadith'; return `<div class="card post-${a.kind || 'announce'}"><div class="row"><h3 class="grow">${k[0]} ${E(a.title || k[1])}</h3><span class="badge">${k[1]}</span></div><div style="${hd ? "font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:2.1;text-align:center;padding:6px 4px" : 'line-height:1.9'};white-space:pre-wrap">${E(a.text)}</div>${a.src ? `<div class="small muted" style="margin-top:6px;text-align:center">${E(a.src)}</div>` : ''}${a.img ? `<img class="annimg" src="${a.img}" alt="" data-act="annZoom" data-i="${E(a.id)}">` : ''}<div class="small muted" style="margin-top:8px">${SL.fmtShort(SL.dkey(new Date(a.ts)))}</div></div>`; }).join('')}
@@ -229,6 +231,7 @@
     const st = SL.prayerStates(now, today).find(s => s.id === pid);
     if (!st || st.st !== 'open') { ui.close(); ui.toast('أُغلق تسجيل هذه الصلاة'); render(); return; }
     const rec = { ts: now, where, delay: Math.max(0, Math.round((now - st.at) / 60000)) };
+    if (!navigator.onLine) rec.off = 1;
     if (where === 'mosque' && rec.delay < 20) {
       if (!el.dataset.force) { ui.sheet(`<h2 style="margin:0 0 8px">⚠️ تنبيه</h2><p style="line-height:1.9;margin:0 0 14px">صلاة الجماعة في المسجد بتبدأ عند الإقامة، أي بعد الأذان بحوالي ٢٠ دقيقة، وأنت بتسجّل بعد <b>${N(rec.delay)}</b> دقيقة بس، فتسجيل «في المسجد» الآن غير صحيح غالباً. لو صليت في البيت سجّلها «في البيت». لو أكّدت المسجد هتتعلّم <b>غير صادق</b> وتظهر للإدارة.</p><div class="col"><button class="btn" data-act="prayWhere" data-p="${pid}" data-w="home">🏠 صليت في البيت</button><button class="btn bad" data-act="prayWhere" data-p="${pid}" data-w="mosque" data-force="1">أؤكد المسجد (غير صادق)</button></button></div>`, { mid: true }); return; }
       rec.sus = true; ui.toast('⚠️ سُجّلت «غير صادق» لأن الجماعة بتبدأ بعد الأذان بـ٢٠ دقيقة — والإدارة هتعرف', 5000);
@@ -237,6 +240,7 @@
     const me = meEff();
     if (!SL.demo) SL.queue('days', `${me.sid}_${dk}`, { sid: me.sid, name: me.name, date: dk, p: { [pid]: rec }, upd: now });
     SL.sound.play('prayer'); ui.close(); render(); ui.sparkle($('.prow.done'));
+    if (!navigator.onLine) setTimeout(() => ui.toast('📴 اتحفظت صلاتك على جهازك بوقتها الحقيقي، وهتتبعت للإدارة أول ما النت يرجع', 6000), 600);
     setTimeout(() => openDua(pid), 350);
   };
   SL.act.dua = el => openDua(el.dataset.p);
@@ -425,14 +429,14 @@
   SL.honorPrev = false;
   SL.pages.honor = () => {
     const S = cs(), docs = allDays(), now = new Date(), cur = SL.cycleOf(now), idx = SL.honorPrev ? cur - 1 : cur, rng = SL.cycleRange(idx);
-    const board = SL.aggregateAll(docs, allActs(), allWird(), rng.from, rng.to).slice(0, 5), me = meEff(), left = SL.daysBetween(now, SL.fromKey(SL.cycleRange(cur).to)) + 1;
+    const board = SL.aggregateAll(docs, allActs(), allWird(), rng.from, rng.to).slice(0, 10), me = meEff(), left = SL.daysBetween(now, SL.fromKey(SL.cycleRange(cur).to)) + 1;
     const medals = ['🥇', '🥈', '🥉', '4', '5'];
     let h = heroCards(docs);
     if (S.showBoard === false) return h + '<div class="card empty">لوحة الشرف مخفية مؤقتاً من الإدارة.</div>';
     h += `<div class="card"><div class="row"><h2 class="grow">🏆 لوحة الشرف</h2><span class="chip">${SL.honorPrev ? 'الدورة السابقة' : 'تتجدد بعد ' + N(left) + ' يوم'}</span></div>
       <div class="seg" style="margin:6px 0 12px"><button data-act="honorSw" data-p="0" class="${!SL.honorPrev ? 'on' : ''}">الدورة الحالية</button><button data-act="honorSw" data-p="1" class="${SL.honorPrev ? 'on' : ''}">الدورة السابقة</button></div>
       <div class="hint" style="margin-bottom:10px">من ${SL.fmtShort(rng.from)} إلى ${SL.fmtShort(rng.to)} · النقاط = الصلاة (التزام + سرعة + مسجد) + التسبيح + الأذكار + الأدعية + القرآن + الورد</div>
-      ${board.length ? `<div class="podium">${board.map((b, i) => `<div class="hrow ${b.sid === me.sid ? 'me' : ''}"><div class="rk">${medals[i]}</div><div><div class="nm">${E(b.name)}${b.sid === me.sid ? ' (أنت)' : ''}</div><div class="small muted">${N(b.cnt)} صلاة · ${N(b.dh)} تسبيح · ${N(b.ad)} أذكار · ${N(b.du)} دعاء · ${N(b.qr)} صفحة قرآن · ${N(b.wd)} ورد</div></div><div class="pt num">${N(b.pts)}<div class="small muted" style="font-weight:400">نقطة</div></div></div>`).join('')}</div>` : '<div class="empty">لا توجد بيانات بعد في هذه الدورة. ابدأ بتسجيل صلواتك لتكون أول المتصدرين 🌟</div>'}</div>`;
+      ${SL.honorRows ? SL.honorRows(board, me) : (board.length ? `<div class="podium">${board.map((b, i) => `<div class="hrow ${b.sid === me.sid ? 'me' : ''}"><div class="rk">${medals[i]}</div><div><div class="nm">${E(b.name)}${b.sid === me.sid ? ' (أنت)' : ''}</div><div class="small muted">${N(b.cnt)} صلاة · ${N(b.dh)} تسبيح · ${N(b.ad)} أذكار · ${N(b.du)} دعاء · ${N(b.qr)} صفحة قرآن · ${N(b.wd)} ورد</div></div><div class="pt num">${N(b.pts)}<div class="small muted" style="font-weight:400">نقطة</div></div></div>`).join('')}</div>` : '<div class="empty">لا توجد بيانات بعد في هذه الدورة. ابدأ بتسجيل صلواتك لتكون أول المتصدرين 🌟</div>')}</div>`;
     return h;
   };
   SL.act.honorSw = el => { SL.honorPrev = el.dataset.p === '1'; render(); };
@@ -456,10 +460,10 @@
   /* ---------- الإعدادات ---------- */
   SL.pages.settings = () => {
     const s = SL.settings, me = meEff(), loc = SL.location();
-    return `<div class="card"><div class="row"><div style="font-size:36px">${isStaff() ? (SL.me.role === 'super' ? '👑' : '🎓') : '🙂'}</div><div class="grow"><div style="font-weight:700;font-size:18px">${E(SL.me.role === 'super' ? 'الإدارة العليا' : me.name)}</div><div class="small muted">${isStaff() ? (SL.me.role === 'super' ? 'الإدارة العليا' : 'مدرس / مشرف') : 'طالب'} · <span class="num">${E(me.phone)}</span></div></div>${syncChip()}</div></div>
+    return `<div class="card"><div class="row"><div style="font-size:36px">${isStaff() ? (SL.me.role === 'super' ? '👑' : '🎓') : (SL.avatarHtml ? SL.avatarHtml(SL.me.sid, 56, 0) : '🙂')}</div><div class="grow"><div style="font-weight:700;font-size:18px">${E(SL.me.role === 'super' ? 'الإدارة العليا' : me.name)}</div><div class="small muted">${isStaff() ? (SL.me.role === 'super' ? 'الإدارة العليا' : 'مدرس / مشرف') : 'طالب'} · <span class="num">${E(me.phone)}</span></div></div>${syncChip()}</div></div>
       <div class="card"><h3>🎨 المظهر</h3><div class="themes">${SL.THEMES.map(t => `<button data-act="setTheme" data-t="${t.id}" class="${s.theme === t.id ? 'on' : ''}"><i style="background:${t.c}"></i>${t.name}</button>`).join('')}</div>
         <div class="setrow" style="margin-top:8px"><span>تكبير الخط</span><label class="switch"><input type="checkbox" data-chg="big" ${s.big ? 'checked' : ''}><i></i></label></div>
-        <div class="setrow"><span>الأصوات التشجيعية 🔊</span><label class="switch"><input type="checkbox" data-chg="sound" ${s.mute ? '' : 'checked'}><i></i></label></div>
+        ${!isStaff() && SL.honorsSettings ? SL.honorsSettings() : ''}<div class="setrow"><span>الأصوات التشجيعية 🔊</span><label class="switch"><input type="checkbox" data-chg="sound" ${s.mute ? '' : 'checked'}><i></i></label></div>
         <div class="setrow"><span class="small muted">لو ما سمعتش صوت: ارفع صوت الوسائط في الهاتف ثم جرّب</span><button class="btn sm sec" data-act="soundTest">▶ تجربة الصوت</button></div></div>
       <div class="card"><h3>🕋 المواقيت</h3><label class="f">المدينة<select data-chg="city">${SL.CITIES.map(c => `<option value="${c.id}" ${s.cityId === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}${s.cityId === 'gps' ? '<option value="gps" selected>موقعي الحالي (GPS)</option>' : ''}</select></label>
         <button class="btn sec block" style="margin-top:10px" data-act="gps">📍 استخدم موقعي الحالي</button>

@@ -121,11 +121,13 @@ window.SL = window.SL || {};
     return t;
   };
 
+  /** مدة إتاحة تسجيل الصلاة بالمللي ثانية: الفجر ساعة ونصف وباقي الصلوات ساعتان */
+  SL.winMs = pid => ((pid === 'fajr' ? (window.APP_CFG.fajrWindowMin || 90) : (window.APP_CFG.windowMin || 120)) * 60000);
   /** حالة كل صلاة الآن: upcoming | open | closed | done */
   SL.prayerStates = (now, doneToday) => {
-    const t = SL.timesFor(new Date(now)); const W = (window.APP_CFG.windowMin || 90) * 60000;
+    const t = SL.timesFor(new Date(now));
     return SL.PRAYERS.map(p => {
-      const at = t[p.id], end = at + W, rec = doneToday && doneToday[p.id];
+      const W = SL.winMs(p.id), at = t[p.id], end = at + W, rec = doneToday && doneToday[p.id];
       let st = rec ? 'done' : now < at ? 'upcoming' : now <= end ? 'open' : 'closed';
       return { ...p, at, end, st, rec };
     });

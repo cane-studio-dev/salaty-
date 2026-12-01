@@ -42,18 +42,22 @@
     flushing = true;
     try {
       await SL.ensureAuth();
-      let o = outbox();
+      let o = outbox(); const def = new Set();
       while (o.length) {
-        const op = o[0];
+        const op = o.find(x => !def.has(x.k)); if (!op) break;
         try {
           const ref = db.collection(op.col).doc(op.doc);
           await withTimeout(op.del ? ref.delete() : ref.set(op.data, { merge: op.merge }), 20000);
           o = outbox().filter(x => !same(x, op)); setOutbox(o);
           SL.cloud.lastSync = Date.now(); SL.save('lastSync', SL.cloud.lastSync); SL.cloud.error = null;
         } catch (e) {
-          if (e && (e.code === 'permission-denied' || e.code === 'invalid-argument')) {
+          const code = e && e.code;
+          if (code === 'permission-denied' && op.col !== 'users' && (op.tries || 0) < 60) {
+            // لا نُسقط تسجيل الطالب أبداً بسبب رفض مؤقت (قواعد لم تُنشر بعد، جلسة منتهية…): نُبقيه ونعيد المحاولة لاحقاً
+            def.add(op.k); o = outbox().map(x => same(x, op) ? Object.assign({}, x, { tries: (x.tries || 0) + 1 }) : x); setOutbox(o); SL.cloud.error = 'permission-denied';
+          } else if (code === 'permission-denied' || code === 'invalid-argument') {
             o = outbox().filter(x => !same(x, op)); setOutbox(o); SL.emit('opfailed', { op, e });
-          } else { SL.cloud.error = e && e.code || 'network'; break; }
+          } else { SL.cloud.error = code || 'network'; break; }
         }
         status();
       }
@@ -82,9 +86,9 @@
     listen(db.collection('settings').doc('app'), s => { SL.cache.settings = s.exists ? s.data() : {}; });
     listen(db.collection('announcements').orderBy('ts', 'desc').limit(30), s => { SL.cache.ann = snapArr(s); });
     listen(db.collection('wird').orderBy('date', 'desc').limit(5), s => { SL.cache.wird = snapArr(s); });
-    listen(db.collection('days').where('date', '>=', SL.rangeFrom()), s => { SL.cache.daysAll = snapMap(s); });
+    listen(db.collection('days').where('date', '>=', SL.rangeFrom()), s => { SL.cache.daysAll = snapMap(s); SL._daysLoaded = true; setTimeout(() => SL.reconcile && SL.reconcile(), 1500); });
     listen(db.collection('acts').where('date', '>=', SL.rangeFrom()), s => { SL.cache.actsAll = snapMap(s); });
-    listen(db.collection('wirdDone').where('date', '>=', SL.rangeFrom()), s => { SL.cache.wirdAll = snapMap(s); SL.cache.wirdDone = snapArr(s).filter(d => d.date === SL.dkey()); });
+    listen(db.collection('wirdDone').where('date', '>=', SL.rangeFrom()), s => { SL.cache.wirdAll = snapMap(s); SL._wirdLoaded = true; SL.cache.wirdDone = snapArr(s).filter(d => d.date === SL.dkey()); });
     listen(db.collection('dhikr').orderBy('ts', 'desc').limit(100), s => { SL.cache.dhikr = snapArr(s); });
     if (isStaff) {
       listen(db.collection('users'), s => { SL.cache.users = snapArr(s); });
@@ -106,6 +110,7 @@
       s.forEach(d => {
         const r = d.data(); const loc = mine[r.date] || (mine[r.date] = {});
         for (const pid in (r.p || {})) if (!loc[pid] || r.p[pid].ts < loc[pid].ts) loc[pid] = r.p[pid];
+        for (const pid in (r.v || {})) if (loc[pid] && !(r.p || {})[pid] && loc[pid].ts <= r.v[pid]) delete loc[pid]; // أزالتها الإدارة
       });
       SL.save('days', mine);
       const w = await withTimeout(db.collection('wirdDone').where('sid', '==', SL.me.sid).get(), 20000);
@@ -118,6 +123,19 @@
     } catch (e) { console.warn('pullMine', e); }
   };
 
+
+  /** مطابقة ما على الجهاز مع السحابة: أي صلاة/ورد مسجّل محلياً ولم يصل للسحابة يُعاد إرساله بوقته الأصلي (حتى لو فات وقته) */
+  SL.reconcile = function () {
+    const me = SL.me; if (!cloudOn || !me || !me.sid || SL.demo || me.role === 'admin' || me.role === 'super' || !navigator.onLine || !SL._daysLoaded) return;
+    const from = SL.rangeFrom(), days = SL.load('days', {}), pend = new Set(outbox().filter(o => !o.del).map(o => o.col + '/' + o.doc)); let n = 0;
+    for (const dk in days) {
+      if (dk < from) continue; const id = me.sid + '_' + dk, cd = (SL.cache.daysAll || {})[id] || {}, cp = cd.p || {}, v = cd.v || {}, miss = {};
+      for (const pid in days[dk]) { const r = days[dk][pid]; if (r && !cp[pid] && !(v[pid] && v[pid] >= r.ts)) miss[pid] = r; }
+      if (Object.keys(miss).length && !pend.has('days/' + id)) { SL.queue('days', id, { sid: me.sid, name: me.name, date: dk, p: miss, upd: Date.now() }); n++; }
+    }
+    if (SL._wirdLoaded) { const wd = SL.load('wirdDone', {}); for (const dk in wd) { if (dk < from) continue; const id = me.sid + '_' + dk; if (!(SL.cache.wirdAll || {})[id] && !pend.has('wirdDone/' + id)) { SL.queue('wirdDone', id, { sid: me.sid, name: me.name, date: dk, ts: wd[dk] }); n++; } } }
+    if (n) console.info('reconcile: re-queued', n);
+  };
   SL.getOnce = async (q) => { await SL.ensureAuth(); return withTimeout(q.get(), 25000); };
   SL.fs = () => db;
   SL.snapArr = snapArr; SL.snapMap = snapMap;
