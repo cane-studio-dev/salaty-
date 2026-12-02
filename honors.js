@@ -119,10 +119,32 @@
 
   /* ================= البروفايل ================= */
   const PRESETS = [['🕌', '#0f766e', '#134e4a'], ['📖', '#7c5a14', '#3d2b08'], ['🌙', '#312e81', '#1e1b4b'], ['✨', '#b45309', '#78350f'], ['⭐', '#a16207', '#422006'], ['🌅', '#be185d', '#581c87'], ['🕋', '#1f2937', '#030712'], ['🌿', '#15803d', '#14532d'], ['🌸', '#be123c', '#4c0519'], ['🦁', '#c2410c', '#7c2d12'], ['🦅', '#0369a1', '#0c4a6e'], ['💎', '#0e7490', '#164e63']];
+
+  /* شخصيات مرسومة (SVG) للصورة الشخصية */
+  const face = (sk, y = 46, r = 21) => `<circle cx="50" cy="${y}" r="${r}" fill="${sk}"/><circle cx="43" cy="${y}" r="2.7" fill="#1f1a17"/><circle cx="57" cy="${y}" r="2.7" fill="#1f1a17"/><circle cx="43.9" cy="${y - 1}" r=".9" fill="#fff"/><circle cx="57.9" cy="${y - 1}" r=".9" fill="#fff"/><path d="M43.5 ${y + 8}q6.5 6 13 0" stroke="#7a3b2a" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="36.5" cy="${y + 6}" r="3.3" fill="#f4727a" opacity=".35"/><circle cx="63.5" cy="${y + 6}" r="3.3" fill="#f4727a" opacity=".35"/>`;
+  const torso = (c, sk) => `<rect x="43" y="62" width="14" height="16" rx="6" fill="${sk}"/><path d="M12 102q0-27 38-27t38 27z" fill="${c}"/>`;
+  const boy = (sk, top, cloth, hair) => torso(cloth, sk) + `<circle cx="29" cy="48" r="4.5" fill="${sk}"/><circle cx="71" cy="48" r="4.5" fill="${sk}"/>` + (hair || '') + face(sk) + (top || '');
+  const girl = (sk, hj, inner) => `<path d="M50 17c-22 0-33 15-33 35 0 15 4 28 4 36h58c0-8 4-21 4-36 0-20-11-35-33-35z" fill="${hj}"/><path d="M14 102q0-26 36-26t36 26z" fill="${hj}"/><path d="M50 25c-14 0-21 9-21 22 0 11 9 21 21 21s21-10 21-21c0-13-7-22-21-22z" fill="${inner || '#fbe9d7'}" opacity="0"/>` + face(sk, 49, 19) + `<path d="M31 46q4-18 19-18t19 18q-4-11-19-11t-19 11z" fill="${hj}"/>`;
+  const SKN = ['#f5d2ae', '#e6b383', '#c98f5e', '#9a6641'];
+  const SVG = [
+    { n: 'شبل الفجر', bg: ['#fde68a', '#f59e0b'], d: `<circle cx="50" cy="52" r="35" fill="#b45309"/>` + [0, 40, 80, 120, 160, 200, 240, 280, 320].map(a => `<circle cx="${50 + 34 * Math.cos(a * Math.PI / 180)}" cy="${52 + 34 * Math.sin(a * Math.PI / 180)}" r="9" fill="#c2410c"/>`).join('') + `<circle cx="27" cy="27" r="9" fill="#fbbf24"/><circle cx="73" cy="27" r="9" fill="#fbbf24"/><circle cx="27" cy="27" r="4.5" fill="#f9a8a8"/><circle cx="73" cy="27" r="4.5" fill="#f9a8a8"/><circle cx="50" cy="54" r="25" fill="#fbbf24"/><ellipse cx="50" cy="64" rx="13" ry="10" fill="#fff1c2"/><path d="M44.5 58h11l-5.5 6z" fill="#7c2d12"/><path d="M50 64v4m0 0q-4 4-9 1m9-1q4 4 9 1" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="41" cy="49" r="3" fill="#1f1a17"/><circle cx="59" cy="49" r="3" fill="#1f1a17"/><circle cx="42" cy="48" r="1" fill="#fff"/><circle cx="60" cy="48" r="1" fill="#fff"/>` },
+    { n: 'شبل الهلال', bg: ['#1e1b4b', '#4338ca'], d: `<circle cx="50" cy="52" r="35" fill="#9a3412"/>` + [0, 40, 80, 120, 160, 200, 240, 280, 320].map(a => `<circle cx="${50 + 34 * Math.cos(a * Math.PI / 180)}" cy="${52 + 34 * Math.sin(a * Math.PI / 180)}" r="9" fill="#c2410c"/>`).join('') + `<circle cx="27" cy="27" r="9" fill="#fdba3b"/><circle cx="73" cy="27" r="9" fill="#fdba3b"/><circle cx="50" cy="54" r="25" fill="#fdba3b"/><ellipse cx="50" cy="64" rx="13" ry="10" fill="#fff1c2"/><path d="M44.5 58h11l-5.5 6z" fill="#7c2d12"/><path d="M50 64v4m0 0q-4 4-9 1m9-1q4 4 9 1" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="41" cy="49" r="3" fill="#1f1a17"/><circle cx="59" cy="49" r="3" fill="#1f1a17"/><path d="M50 8a8 8 0 1 0 6 13a6.5 6.5 0 1 1-6-13z" fill="#fde047"/>` },
+    { n: 'ولد بالطاقية', bg: ['#a7f3d0', '#059669'], d: boy(SKN[0], `<path d="M29.5 40q20.5-24 41 0q-20.5 6-41 0z" fill="#fff" stroke="#d9d9d9" stroke-width="1"/><path d="M36 34l4 5m6-8l2 6m8-6l-2 6m8 0l-4 5" stroke="#cfcfcf" stroke-width="1.2"/>`, '#fff') },
+    { n: 'ولد بالكاب', bg: ['#bae6fd', '#0284c7'], d: boy(SKN[1], `<path d="M28 41q22-26 44 0z" fill="#16a34a"/><path d="M26 40q-3 6 12 6h32q-2-6-12-6z" fill="#15803d"/>`, '#0f766e', `<path d="M30 44q-2-8 4-14h32q6 6 4 14q-4-6-20-6t-20 6z" fill="#2b1d14"/>`) },
+    { n: 'ولد النظارة', bg: ['#fde68a', '#d97706'], d: boy(SKN[2], `<g fill="none" stroke="#1f2937" stroke-width="2"><circle cx="43" cy="46" r="6.5"/><circle cx="57" cy="46" r="6.5"/><path d="M49.5 46h1"/></g>`, '#2563eb', `<path d="M29 46q-5-26 21-26t21 26q-4-15-21-15t-21 15z" fill="#1a1410"/>`) },
+    { n: 'ولد الشعر المجعد', bg: ['#ddd6fe', '#7c3aed'], d: boy(SKN[3], '', '#be123c', [[34, 28], [44, 23], [56, 23], [66, 28], [29, 38], [71, 38], [50, 27]].map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="9" fill="#1a1410"/>`).join('')) },
+    { n: 'بنت الحجاب الأبيض', bg: ['#fbcfe8', '#db2777'], d: girl(SKN[0], '#f8fafc') },
+    { n: 'بنت الحجاب الوردي', bg: ['#fef3c7', '#f59e0b'], d: girl(SKN[1], '#ec4899') },
+    { n: 'بنت الحجاب الأخضر', bg: ['#d1fae5', '#10b981'], d: girl(SKN[2], '#15803d') },
+    { n: 'بنت الحجاب البنفسجي', bg: ['#e0e7ff', '#6366f1'], d: girl(SKN[0], '#7c3aed') + `<path d="M50 70l2.4 5 5.4.6-4 3.7 1.1 5.3-4.9-2.7-4.9 2.7 1.1-5.3-4-3.7 5.4-.6z" fill="#fde047"/>` },
+    { n: 'بنت الحجاب الأزرق', bg: ['#cffafe', '#0891b2'], d: girl(SKN[3], '#1d4ed8') },
+    { n: 'ولد الثوب والعمامة', bg: ['#fed7aa', '#ea580c'], d: boy(SKN[1], `<path d="M27 40q23-30 46 0q-23 8-46 0z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/><path d="M30 38q20 7 40 0M33 33q17 6 34 0" stroke="#cbd5e1" fill="none" stroke-width="1.2"/>`, '#f8fafc') }
+  ];
+  const svOf = i => SVG[i] ? `<span class="avp" style="background:linear-gradient(150deg,${SVG[i].bg[0]},${SVG[i].bg[1]})"><svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">${SVG[i].d}</svg></span>` : '';
   let PF = loadLS('prof', {});                  // ملفات الجميع (من السحابة)
   let MINE = loadLS('mine', {});                // ملفي المحلي {av, img}
   const prof = sid => (SL.me && sid === SL.me.sid) ? Object.assign({}, PF[sid] || {}, MINE) : (PF[sid] || {});
-  const avInner = p => p.img ? `<img src="${p.img}" alt="">` : (() => { const a = PRESETS[p.av] || null; return a ? `<span class="avp" style="background:linear-gradient(145deg,${a[1]},${a[2]})">${a[0]}</span>` : `<span class="avp" style="background:linear-gradient(145deg,#334155,#0f172a)">🙂</span>`; })();
+  const avInner = p => p.img ? `<img src="${p.img}" alt="">` : (p.sv !== undefined && SVG[p.sv]) ? svOf(p.sv) : (() => { const a = PRESETS[p.av] || null; return a ? `<span class="avp" style="background:linear-gradient(145deg,${a[1]},${a[2]})">${a[0]}</span>` : `<span class="avp" style="background:linear-gradient(145deg,#334155,#0f172a)">🙂</span>`; })();
   const FR = { 1: 'fr1', 2: 'fr2', 3: 'fr3', 4: 'frn' };
   SL.avatarHtml = (sid, size = 44, rank = 0) => { const p = prof(sid), f = FR[rank > 3 ? 4 : rank] || ''; return `<div class="hav ${f}" style="--s:${size}px">${rank === 1 ? '<em class="crown">👑</em>' : ''}<div class="havin">${avInner(p)}</div></div>`; };
   const shrink = (file, size, q, crop) => new Promise((res, rej) => {
@@ -137,8 +159,8 @@
   const pushProfile = (force) => {
     if (!SL.me || !SL.me.sid || isStaff() || SL.demo) return; const L = SL.honorLife(); if (!L) return;
     const d = { sid: SL.me.sid, name: SL.me.name, tb: L.top.map(b => b.k), rk: L.rk.i, pts: L.m.points, ts: Date.now() };
-    if (MINE.img) d.img = MINE.img; if (MINE.av !== undefined && !MINE.img) d.av = MINE.av;
-    const sig = JSON.stringify([d.tb, d.rk, d.img ? d.img.length : 0, d.av, d.name]); if (!force && sig === pushed) return;
+    if (MINE.img) d.img = MINE.img; if (MINE.av !== undefined && !MINE.img) d.av = MINE.av; if (MINE.sv !== undefined && !MINE.img) d.sv = MINE.sv;
+    const sig = JSON.stringify([d.tb, d.rk, d.img ? d.img.length : 0, d.av, d.sv, d.name]); if (!force && sig === pushed) return;
     pushed = sig; saveLS('pushed', sig); SL.queue('profiles', SL.me.sid, d, { merge: false });
     PF[SL.me.sid] = d; saveLS('prof', PF);
   };
@@ -146,10 +168,12 @@
     const p = prof(SL.me.sid);
     ui.sheet(`<h2 style="margin:0 0 10px;text-align:center">📷 صورتي الشخصية</h2><div class="center">${SL.avatarHtml(SL.me.sid, 92)}</div>
       <label class="btn block" style="margin-top:12px;cursor:pointer">رفع صورة من جهازك<input type="file" id="hFile" accept="image/*" hidden></label>
-      <div class="hint" style="margin:12px 0 6px">أو اختر صورة جاهزة</div><div class="avgrid">${PRESETS.map((a, i) => `<button data-act="hPreset" data-i="${i}" class="avbtn ${!p.img && p.av === i ? 'on' : ''}"><span class="avp" style="background:linear-gradient(145deg,${a[1]},${a[2]})">${a[0]}</span></button>`).join('')}</div>
-      ${p.img || p.av !== undefined ? '<button class="btn sec block" style="margin-top:10px" data-act="hAvClear">إزالة الصورة</button>' : ''}`);
+      <div class="hint" style="margin:12px 0 6px">اختر شخصيتك</div><div class="avgrid" style="grid-template-columns:repeat(4,1fr)">${SVG.map((a, i) => `<button data-act="hSv" data-i="${i}" class="avbtn ${!p.img && p.sv === i ? 'on' : ''}" title="${E(a.n)}">${svOf(i)}</button>`).join('')}</div>
+      <div class="hint" style="margin:12px 0 6px">أو رمز بسيط</div><div class="avgrid">${PRESETS.map((a, i) => `<button data-act="hPreset" data-i="${i}" class="avbtn ${!p.img && p.av === i ? 'on' : ''}"><span class="avp" style="background:linear-gradient(145deg,${a[1]},${a[2]})">${a[0]}</span></button>`).join('')}</div>
+      ${p.img || p.av !== undefined || p.sv !== undefined ? '<button class="btn sec block" style="margin-top:10px" data-act="hAvClear">إزالة الصورة</button>' : ''}`);
   };
   const afterAv = () => { saveLS('mine', MINE); pushProfile(true); ui.close(); ui.toast('تم حفظ الصورة ✓'); SL.render(true); };
+  SL.act.hSv = el => { MINE = { sv: +el.dataset.i }; afterAv(); };
   SL.act.hPreset = el => { MINE = { av: +el.dataset.i }; afterAv(); };
   SL.act.hAvClear = () => { MINE = {}; afterAv(); };
   document.addEventListener('change', async e => {
@@ -238,7 +262,14 @@
     if (!board.length) return '<div class="empty">لا توجد بيانات بعد في هذه الدورة. ابدأ بتسجيل صلواتك لتكون أول المتصدرين 🌟</div>';
     const medals = ['🥇', '🥈', '🥉'];
     return `<div class="podium">${board.map((b, i) => { const p = prof(b.sid), tb = ((b.sid === me.sid ? (SL.honorLife() || {}).top && SL.honorLife().top.map(x => x.k) : p.tb) || []).map(byKey).filter(Boolean);
-      return `<div class="hrow hr2 ${b.sid === me.sid ? 'me' : ''} ${i < 3 ? 'top' + (i + 1) : ''}"><div class="rk">${medals[i] || N(i + 1)}</div>${SL.avatarHtml(b.sid, 46, i + 1)}<div class="grow" style="min-width:0"><div class="nm">${E(b.name)}${b.sid === me.sid ? ' (أنت)' : ''}</div><div class="bdgrow" style="margin:2px 0">${tb.map(bdg).join('')}</div><div class="small muted">${N(b.cnt)} صلاة · ${N(b.dh)} تسبيح · ${N(b.qr)} صفحة قرآن · ${N(b.wd)} ورد</div></div><div class="pt num">${N(b.pts)}<div class="small muted" style="font-weight:400">نقطة</div></div></div>`; }).join('')}</div>`;
+      return `<div class="hrow hr2 ${b.sid === me.sid ? 'me' : ''} ${i < 3 ? 'top' + (i + 1) : ''}" data-act="hView" data-s="${E(b.sid)}" data-r="${i + 1}" style="cursor:pointer"><div class="rk">${medals[i] || N(i + 1)}</div>${SL.avatarHtml(b.sid, 46, i + 1)}<div class="grow" style="min-width:0"><div class="nm">${E(b.name)}${b.sid === me.sid ? ' (أنت)' : ''}</div><div class="bdgrow" style="margin:2px 0">${tb.map(bdg).join('')}</div><div class="small muted">${N(b.cnt)} صلاة · ${N(b.dh)} تسبيح · ${N(b.qr)} صفحة قرآن · ${N(b.wd)} ورد</div></div><div class="pt num">${N(b.pts)}<div class="small muted" style="font-weight:400">نقطة</div></div></div>`; }).join('')}</div>`;
+  };
+  SL.act.hView = el => {
+    const sid = el.dataset.s, r = +el.dataset.r || 0, p = prof(sid), u = ((SL.cache.users || []).find(x => x.sid === sid)) || {}, nm = p.name || (el.querySelector('.nm') || {}).textContent || '';
+    const tb = ((sid === (SL.me || {}).sid ? ((SL.honorLife() || {}).top || []).map(x => x.k) : p.tb) || []).map(byKey).filter(Boolean), rk = RANKS[p.rk] || RANKS[0];
+    ui.sheet(`<div class="pfhead">${SL.avatarHtml(sid, 100, r)}<div class="nm">${E(nm.replace(' (أنت)', ''))}</div><div>${rk[2]} <b>${rk[1]}</b></div>${r ? `<div class="badge acc num">الترتيب ${N(r)} في الدورة</div>` : ''}
+      ${tb.length ? `<div class="hint" style="margin-top:6px">أعلى أوسمته</div><div class="bdgrow" style="justify-content:center">${tb.map(bdg).join('')}</div>` : '<div class="muted small">لم يحصل على أوسمة بعد</div>'}</div>
+      <button class="btn sec block" style="margin-top:14px" data-act="closeSheet">إغلاق</button>`);
   };
   SL.honorsLoad = 1;
   /* ================= بيانات الشهر ================= */
@@ -298,10 +329,83 @@
     box(W / 2 - 220, 'أيام الفجر المتصلة', N(o.fajrStreak)); box(W / 2 + 220, 'أيام الفجر في الشهر', N(o.fajrDays));
     T(x, 'نسأل الله أن يثبّته ويبارك فيه ويجعله من أهل القرآن والفجر', W / 2, 966, `500 30px ${FONT}`, '#4b4a3d');
     T(x, ['', '🥇', '🥈', '🥉'][o.rank] || '🏅', W / 2, 1050, `64px ${FONT}`, '#000');
-    T(x, 'إدارة المبادرة', W - 250, 1018, `700 32px ${FONT}`, '#0f5a46'); x.fillStyle = '#b8902f'; x.fillRect(W - 400, 1030, 300, 3);
-    T(x, ymName(o.ym), 250, 1018, `600 28px ${FONT}`, '#4b4a3d'); x.fillRect(100, 1030, 300, 3);
+    const sg = signCfg();
+    await drawSign(x, W - 250, sg.gm, 'المدير العام');
+    await drawSign(x, 250, sg.ex, 'المدير التنفيذي');
     return c;
   };
+
+  /* ================= توقيعات الشهادات ================= */
+  const isSuper = () => !!SL.me && SL.me.role === 'super' && !SL.demo;
+  const signCfg = () => (SL.cache.dhikr || []).find(x => x.kind === 'certsign') || {};
+  const loadImgSrc = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  const drawSign = async (x, cx, cfg, def) => {
+    cfg = cfg || {}; const LY = 985, BW = 280, BH = 96, title = cfg.title || def;
+    if (cfg.img) {
+      const im = await loadImgSrc(cfg.img);
+      if (im) { const k = Math.min(BW / im.width, BH / im.height), w = im.width * k, h = im.height * k; x.drawImage(im, cx - w / 2, LY - 6 - h, w, h); }
+    } else if (cfg.name) { fit(x, cfg.name, cx, LY - 14, 50, 700, '#12306b', BW); }
+    x.fillStyle = '#b8902f'; x.fillRect(cx - 140, LY, 280, 3);
+    if (cfg.name && cfg.img) T(x, cfg.name, cx, LY + 34, `700 28px ${FONT}`, '#2f2e25');
+    T(x, title, cx, LY + 64, `700 27px ${FONT}`, '#0f5a46');
+  };
+  const INKS = { auto: null, black: [17, 17, 20], navy: [18, 48, 107], green: [15, 90, 70] };
+  const inkify = (file, ink) => new Promise(res => {
+    const fr = new FileReader(); fr.onerror = () => res(null);
+    fr.onload = () => { const im = new Image(); im.onerror = () => res(null); im.onload = () => {
+      const k = Math.min(1, 900 / Math.max(im.width, im.height)), w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k));
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h);
+      const d = g.getImageData(0, 0, w, h), px = d.data, n = w * h, L = new Uint8Array(n), hist = new Uint32Array(256); let transp = 0;
+      for (let i = 0; i < n; i++) { const o = i * 4, l = (0.299 * px[o] + 0.587 * px[o + 1] + 0.114 * px[o + 2]) | 0; L[i] = l; hist[l]++; if (px[o + 3] < 200) transp++; }
+      const hasA = transp > n * 0.05; let acc = 0, bg = 255; for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= n * 0.85) { bg = v; break; } } bg = Math.max(bg, 120);
+      let x0 = w, y0 = h, x1 = -1, y1 = -1; const col = INKS[ink] || null;
+      for (let i = 0; i < n; i++) {
+        const o = i * 4; let a;
+        if (hasA) a = px[o + 3] / 255; else { a = (bg - L[i] - 0.1 * bg) / (0.36 * bg); a = a < 0 ? 0 : a > 1 ? 1 : a; }
+        if (a > 0.02) {
+          if (col) { px[o] = col[0]; px[o + 1] = col[1]; px[o + 2] = col[2]; }
+          else { const mx = Math.max(px[o], px[o + 1], px[o + 2]), mn = Math.min(px[o], px[o + 1], px[o + 2]), sat = mx ? (mx - mn) / mx : 0;
+            if (sat < 0.18) { px[o] = 18; px[o + 1] = 24; px[o + 2] = 40; } else { px[o] = px[o] * 0.7; px[o + 1] = px[o + 1] * 0.7; px[o + 2] = px[o + 2] * 0.7; } }
+          a = Math.min(1, a * 1.25);
+          if (a > 0.25) { const X = i % w, Y = (i / w) | 0; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; }
+        }
+        px[o + 3] = Math.round(a * 255);
+      }
+      if (x1 < 0) return res(null);
+      g.putImageData(d, 0, 0); const m = 6; x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(w - 1, x1 + m); y1 = Math.min(h - 1, y1 + m);
+      const cw = x1 - x0 + 1, ch = y1 - y0 + 1, sk = Math.min(1, 560 / cw, 220 / ch), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(cw * sk)); o.height = Math.max(1, Math.round(ch * sk));
+      const og = o.getContext('2d'); og.imageSmoothingQuality = 'high'; og.drawImage(c, x0, y0, cw, ch, 0, 0, o.width, o.height); res(o.toDataURL('image/png'));
+    }; im.src = fr.result; }; fr.readAsDataURL(file);
+  });
+  const SG = { gm: null, ex: null, ink: { gm: 'auto', ex: 'auto' } };
+  const sgDraft = () => { const c = signCfg(); if (!SG.gm) SG.gm = Object.assign({}, c.gm || {}); if (!SG.ex) SG.ex = Object.assign({}, c.ex || {}); };
+  const tSign = () => {
+    if (!isSuper()) return '<div class="card"><div class="empty">هذا القسم للإدارة العليا فقط.</div></div>'; sgDraft();
+    const blk = (k, def) => { const d = SG[k]; return `<div class="card"><h3>${k === 'gm' ? '✍️ توقيع المدير العام (يمين الشهادة)' : '✍️ توقيع المدير التنفيذي (يسار الشهادة)'}</h3><div class="col">
+      <input type="text" id="sg_${k}_t" placeholder="المسمى (${def})" value="${E(d.title || '')}" maxlength="40">
+      <input type="text" id="sg_${k}_n" placeholder="الاسم (اختياري — يظهر بدل التوقيع لو لم ترفع صورة)" value="${E(d.name || '')}" maxlength="50">
+      <div class="seg" id="sg_${k}_ink">${[['auto', 'لونه الأصلي'], ['black', 'أسود'], ['navy', 'أزرق'], ['green', 'أخضر']].map(i => `<button data-act="sgInk" data-k="${k}" data-i="${i[0]}" class="${SG.ink[k] === i[0] ? 'on' : ''}">${i[1]}</button>`).join('')}</div>
+      <label class="btn sec block" style="cursor:pointer">📤 رفع صورة التوقيع<input type="file" accept="image/*" data-chg="sgFile" data-k="${k}" id="sg_${k}_f" hidden></label>
+      <div class="center" style="background:#fffdf5;border:1px dashed #b8902f;border-radius:12px;padding:10px;min-height:90px;display:grid;place-items:center">${d.img ? `<img src="${d.img}" alt="" style="max-width:260px;max-height:100px">` : `<span class="muted small">${d.name ? E(d.name) : 'لا يوجد توقيع'}</span>`}</div>
+      ${d.img ? `<button class="btn sm sec" data-act="sgDel" data-k="${k}">حذف الصورة</button>` : ''}</div></div>`; };
+    return `<div class="card"><h2 style="margin:0 0 4px;font-size:18px">✍️ توقيعات الشهادات</h2><div class="hint">ارفع صورة التوقيع (ورقة بيضاء وقلم، أو صورة شفافة). يزيل التطبيق الخلفية تلقائياً ويقصّ الحواف ويصغّره ليظهر نظيفاً فوق الخط. ولو لم ترفع صورة وكتبت الاسم فقط يظهر الاسم بدل التوقيع.</div></div>
+      ${blk('gm', 'المدير العام')}${blk('ex', 'المدير التنفيذي')}
+      <div class="row" style="gap:8px"><button class="btn grow" data-act="sgSave">حفظ التوقيعات</button><button class="btn sec" data-act="sgPrev">معاينة الشهادة</button></div>`;
+  };
+  const sgRead = () => ['gm', 'ex'].forEach(k => { const t = $('#sg_' + k + '_t'), n = $('#sg_' + k + '_n'); if (t) SG[k].title = t.value.trim(); if (n) SG[k].name = n.value.trim(); });
+  document.addEventListener('change', async e => {
+    const f = e.target; if (!f || f.dataset.chg !== 'sgFile' || !f.files || !f.files[0]) return; const k = f.dataset.k; sgRead();
+    const img = await inkify(f.files[0], SG.ink[k]); if (!img) return ui.toast('لم أتمكن من قراءة التوقيع، جرّب صورة أوضح'); SG[k].img = img; SG[k].src = null; SL.render(true);
+  });
+  SL.act.sgInk = async el => { sgRead(); SG.ink[el.dataset.k] = el.dataset.i; SL.render(true); ui.toast('اللون يُطبَّق عند رفع الصورة'); };
+  SL.act.sgDel = el => { sgRead(); delete SG[el.dataset.k].img; SL.render(true); };
+  SL.act.sgSave = () => {
+    if (!isSuper()) return; sgRead(); const clean = o => { const r = {}; if (o.title) r.title = o.title; if (o.name) r.name = o.name; if (o.img) r.img = o.img; return r; };
+    const d = { kind: 'certsign', gm: clean(SG.gm), ex: clean(SG.ex), ts: Date.now() }; SL.queue('dhikr', 'certsign', d, { merge: false });
+    SL.cache.dhikr = [Object.assign({ id: 'certsign' }, d)].concat((SL.cache.dhikr || []).filter(x => x.id !== 'certsign')); ui.toast('تم حفظ التوقيعات ✓'); SL.render(true);
+  };
+  SL.act.sgPrev = () => { sgRead(); const keep = signCfg(), tmp = { id: 'certsign', kind: 'certsign', gm: SG.gm, ex: SG.ex }; SL.cache.dhikr = [tmp].concat((SL.cache.dhikr || []).filter(x => x.id !== 'certsign')); showImg(drawCert, { name: 'اسم الطالب', rank: 1, fajrStreak: 30, fajrDays: 28, ym: ymOf(new Date()) }, 'preview.png', '🎓 معاينة'); setTimeout(() => { SL.cache.dhikr = (keep && keep.id ? [keep] : []).concat((SL.cache.dhikr || []).filter(x => x.id !== 'certsign')); }, 1500); };
+  (SL.xTabs = SL.xTabs || []).push(['certsign', '✍️ توقيعات الشهادات', tSign, isSuper]);
   const wrapTxt = (x, s, maxW) => { const w = s.split(' '), L = []; let cur = ''; w.forEach(t => { const n = cur ? cur + ' ' + t : t; if (x.measureText(n).width > maxW && cur) { L.push(cur); cur = t; } else cur = n; }); if (cur) L.push(cur); return L; };
   const repMsg = (s) => s.fajrPct >= 90 ? 'ما شاء الله! شهر عامر بالفجر والطاعة، ثبّتك الله وزادك من فضله 🌟' : s.fajrPct >= 60 ? 'بارك الله فيك! التزامك رائع، حاول تكمل الفجر كل يوم والشهر القادم يكون أجمل 💪' : s.fajrPct >= 30 ? 'بداية طيبة! خطوة بخطوة، حاول تزوّد أيام الفجر هذا الشهر بإذن الله 🌱' : 'كل رحلة تبدأ بخطوة. ابدأ بالفجر يوماً بعد يوم وستفرح بنفسك 🤍';
   const drawReport = async o => {
