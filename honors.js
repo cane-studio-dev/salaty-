@@ -236,7 +236,7 @@
       <div class="nm">${E(SL.me.name)}</div><div class="muted small num" dir="ltr">${E(SL.me.phone || '')}</div><div>${rk.r[2]} <b>${rk.r[1]}</b> · <span class="num">${N(m.points)}</span> نقطة</div>
       <div class="bdgrow" style="justify-content:center">${best3.map(bdg).join('')}</div></div>
       <div class="bar" style="margin-top:12px"><i style="width:${rk.pct}%"></i></div><div class="small muted" style="margin-top:4px;text-align:center">${rk.next ? `باقي <b class="num">${N(rk.left)}</b> نقطة لرتبة ${rk.next[2]} ${rk.next[1]}` : 'أعلى رتبة 👑'}</div>
-      <div class="pfbtns"><button class="btn sec" data-act="hAvatar"><span>📷</span>صورتي</button><button class="btn sec" data-act="hBg"><span>🖼️</span>الخلفية</button><button class="btn sec" data-act="tab" data-t="settings"><span>🎨</span>المظهر</button><button class="btn sec" data-act="tab" data-t="messages"><span>💬</span>الرسائل</button><button class="btn sec" data-act="tab" data-t="honor"><span>🏆</span>الشرف</button><button class="btn sec" data-act="tab" data-t="settings"><span>⚙️</span>الإعدادات</button></div></div>
+      <div class="pfbtns"><button class="btn sec" data-act="hAvatar"><span>📷</span>صورتي</button><button class="btn sec" data-act="hBg"><span>🖼️</span>الخلفية</button><button class="btn sec" data-act="tab" data-t="settings"><span>🎨</span>المظهر</button><button class="btn sec" data-act="tab" data-t="messages"><span>💬</span>الرسائل</button><button class="btn sec" data-act="tab" data-t="world"><span>🌟</span>عالم الأشبال</button><button class="btn sec" data-act="tab" data-t="settings"><span>⚙️</span>الإعدادات</button></div></div>
       <div class="card"><div class="row"><h3 class="grow" style="margin:0">📅 إنجازي في ${ymName(ymOf(new Date()))}</h3><button class="btn sm" data-act="hReport">📊 التقرير</button></div>
         <div class="row" style="gap:14px;margin-top:10px"><div class="ringp" style="--p:${cm.fajrPct}%"><b class="num">${N(cm.fajrPct)}٪</b></div><div class="grow small" style="line-height:2">🌅 أيام الفجر: <b class="num">${N(cm.fajrTotal)}/${N(cm.elapsed)}</b><br>🕌 الصلوات: <b class="num">${N(cm.prayers)}</b> · 📖 القرآن: <b class="num">${N(cm.pages)}</b> صفحة<br>📿 التسبيح: <b class="num">${N(cm.dhikr)}</b> · 🌙 الورد: <b class="num">${N(cm.wird)}</b> يوم</div></div>
         <button class="btn sec block" style="margin-top:10px" data-act="hReport" data-ym="${prevYm()}">تقرير ${ymName(prevYm())}</button></div>
@@ -492,6 +492,17 @@
     if (e) { SL.sound.play('wird'); ui.toast(`🎓 مبروك! أنت من أفضل ١٠ في شهر ${ymName(t.ym)} — شهادتك في «إنجازاتي»`, 7000); }
   };
   let boot = 0;
+
+  /* واجهة للملفات الأخرى (عالم الأشبال) */
+  const avatarCanvas = async (sid, S) => {
+    const p = prof(sid), c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); let im = null, a = null;
+    if (p.img) im = await loadImgSrc(p.img);
+    else if (p.sv !== undefined && SVG[p.sv]) { const v = SVG[p.sv]; im = await loadImgSrc('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${v.bg[0]}"/><stop offset="1" stop-color="${v.bg[1]}"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/>${v.d}</svg>`)); }
+    if (im) { const k = Math.max(S / im.width, S / im.height), w = im.width * k, h = im.height * k; x.drawImage(im, (S - w) / 2, (S - h) / 2, w, h); return c; }
+    a = PRESETS[p.av] || ['🙂', '#334155', '#0f172a']; const g = x.createLinearGradient(0, 0, S, S); g.addColorStop(0, a[1]); g.addColorStop(1, a[2]); x.fillStyle = g; x.fillRect(0, 0, S, S);
+    x.font = `${S * .5}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(a[0], S / 2, S / 2 + S * .04); return c;
+  };
+  SL._h = { showImg, T, fit, drawLogo, FONT, fonts, avatarCanvas, ymName, ymOf, prof, PF: () => PF, badgeInfo: byKey, rankInfo: i => RANKS[i] || RANKS[0] };
   SL.on('data', () => { if (!SL.me) return; startProfiles(); if (!boot) { boot = 1; setTimeout(async () => { await pullActs(); pushProfile(); autoTop10(); congrats(); }, 6000); } });
   setInterval(() => { if (SL.me) { startProfiles(); pushProfile(); autoTop10(); } }, 5 * 60000);
 })(window.SL);

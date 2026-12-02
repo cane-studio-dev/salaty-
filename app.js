@@ -85,7 +85,7 @@
   };
   const shell = () => {
     const staff = isStaff(), nav = staff ? NAV_STAFF : NAV_STUDENT;
-    if (!nav.some(n => n[0] === SL.tab) && SL.tab !== 'messages' && !(['videos', 'achv'].includes(SL.tab) && !staff)) SL.tab = nav[0][0];
+    if (!nav.some(n => n[0] === SL.tab) && SL.tab !== 'messages' && !(['videos', 'achv', 'world'].includes(SL.tab) && !staff)) SL.tab = nav[0][0];
     const un = unreadCount();
     root.innerHTML = `
       ${SL.demo ? '<div class="preview-bar"><span>👁️ وضع المعاينة — هكذا يرى الطالب التطبيق</span><button class="btn sm sec" data-act="exitPreview">خروج</button></div>' : ''}
@@ -95,7 +95,7 @@
           ${!SL.isStandalone() ? '<button class="iconbtn" data-act="install" title="تثبيت التطبيق">⬇️</button>' : ''}
           <button class="iconbtn" data-act="themeNext" title="تبديل المظهر">🎨</button>
           ${staff ? '' : `<button class="iconbtn" data-act="tab" data-t="messages" title="الرسائل">💬${un ? `<span class="dot">${N(un)}</span>` : ''}</button>`}
-        </header>
+        </header>${SL.tickerHtml ? SL.tickerHtml() : ''}
         <main id="page"></main>
         <nav class="bottom"><div class="row">${nav.map(n => `<button data-act="tab" data-t="${n[0]}" class="${SL.tab === n[0] ? 'on' : ''}"><span class="i">${n[1]}</span>${n[2]}${n[0] === 'messages' && un ? `<span class="dot">${N(un)}</span>` : ''}</button>`).join('')}</div>
           <div class="sig"><span class="ar">فريق عمل مبادرة أشبال الفجر</span></div></nav>
@@ -207,7 +207,7 @@
         <div class="sub">أتممت اليوم <b>${N(doneN)}</b> من ٥ صلوات</div></div>
       ${installCard()}${heroCards(allDays(), true)}
       <div class="plist">${states.map(prayerRow).join('')}</div>
-      ${SL.extrasHome ? SL.extrasHome() : ''}${SL.honorsHome ? SL.honorsHome() : ''}${SL.amalHome ? SL.amalHome() : ''}${SL.videosHome ? SL.videosHome() : ''}${SL.mushafCard ? SL.mushafCard() : ''}${dhikrBoard()}${sduaCards()}${quranCard()}
+      ${SL.worldHome ? SL.worldHome() : ''}${SL.extrasHome ? SL.extrasHome() : ''}${SL.honorsHome ? SL.honorsHome() : ''}${SL.amalHome ? SL.amalHome() : ''}${SL.videosHome ? SL.videosHome() : ''}${SL.mushafCard ? SL.mushafCard() : ''}${dhikrBoard()}${sduaCards()}${quranCard()}
       <div class="card"><div class="row"><h3 class="grow">📖 ورد اليوم</h3>${wdone ? '<span class="badge ok">✓ أتممته</span>' : wird ? '<span class="badge acc">جديد</span>' : ''}</div>
         ${wird ? `<div class="muted small" style="margin-bottom:8px">${E(wird.title || '')}</div><button class="btn block ${wdone ? 'sec' : ''}" data-act="tab" data-t="wird">${wdone ? 'عرض الورد' : 'اقرأ الورد وسجّل إتمامه'}</button>` : '<div class="empty" style="padding:6px">لم تنشر الإدارة ورد اليوم بعد.</div>'}</div>
       ${(SL.cache.ann || []).filter(a => a.kind !== 'honor' && a.show !== false).slice(0, 8).map(a => { const k = POST_KINDS[a.kind] || POST_KINDS.announce, hd = a.kind === 'hadith'; return `<div class="card post-${a.kind || 'announce'}"><div class="row"><h3 class="grow">${k[0]} ${E(a.title || k[1])}</h3><span class="badge">${k[1]}</span></div><div style="${hd ? "font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:2.1;text-align:center;padding:6px 4px" : 'line-height:1.9'};white-space:pre-wrap">${E(a.text)}</div>${a.src ? `<div class="small muted" style="margin-top:6px;text-align:center">${E(a.src)}</div>` : ''}${a.img ? `<img class="annimg" src="${a.img}" alt="" data-act="annZoom" data-i="${E(a.id)}">` : ''}<div class="small muted" style="margin-top:8px">${SL.fmtShort(SL.dkey(new Date(a.ts)))}</div></div>`; }).join('')}
@@ -462,6 +462,7 @@
     const s = SL.settings, me = meEff(), loc = SL.location();
     return `<div class="card"><div class="row"><div style="font-size:36px">${isStaff() ? (SL.me.role === 'super' ? '👑' : '🎓') : (SL.avatarHtml ? SL.avatarHtml(SL.me.sid, 56, 0) : '🙂')}</div><div class="grow"><div style="font-weight:700;font-size:18px">${E(SL.me.role === 'super' ? 'الإدارة العليا' : me.name)}</div><div class="small muted">${isStaff() ? (SL.me.role === 'super' ? 'الإدارة العليا' : 'مدرس / مشرف') : 'طالب'} · <span class="num">${E(me.phone)}</span></div></div>${syncChip()}</div></div>
       <div class="card"><h3>🎨 المظهر</h3><div class="themes">${SL.THEMES.map(t => `<button data-act="setTheme" data-t="${t.id}" class="${s.theme === t.id ? 'on' : ''}"><i style="background:${t.c}"></i>${t.name}</button>`).join('')}</div>
+        <div class="setrow" style="margin-top:8px"><span>الشريط الإخباري المتحرك</span><label class="switch"><input type="checkbox" data-chg="tick" ${s.ticker === false ? '' : 'checked'}><i></i></label></div>
         <div class="setrow" style="margin-top:8px"><span>تكبير الخط</span><label class="switch"><input type="checkbox" data-chg="big" ${s.big ? 'checked' : ''}><i></i></label></div>
         ${!isStaff() && SL.honorsSettings ? SL.honorsSettings() : ''}<div class="setrow"><span>الأصوات التشجيعية 🔊</span><label class="switch"><input type="checkbox" data-chg="sound" ${s.mute ? '' : 'checked'}><i></i></label></div>
         <div class="setrow"><span class="small muted">لو ما سمعتش صوت: ارفع صوت الوسائط في الهاتف ثم جرّب</span><button class="btn sm sec" data-act="soundTest">▶ تجربة الصوت</button></div></div>
@@ -498,6 +499,7 @@
     if (t.dataset && t.dataset.off) { SL.settings.offsets[t.dataset.off] = Math.max(-10, Math.min(10, parseInt(t.value) || 0)); SL.saveSettings(); return; }
     if (!k) return;
     if (k === 'big') { SL.settings.big = t.checked; SL.saveSettings(); SL.applyTheme(); }
+    if (k === 'tick') { SL.settings.ticker = t.checked; SL.saveSettings(); render(); }
     if (k === 'sound') { SL.settings.mute = !t.checked; SL.saveSettings(); if (t.checked) SL.sound.play('tap'); }
     if (k === 'city') { SL.settings.cityId = t.value; SL.saveSettings(); ui.toast('تم تحديث المدينة والمواقيت ✓'); }
   });
