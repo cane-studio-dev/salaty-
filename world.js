@@ -136,7 +136,7 @@
   const qDraw = () => {
     const box = $('#gq'); if (!box) return qStop(); qStop();
     if (Q.k >= Q.list.length) {
-      const sc = Q.score, pts = sc >= 9 ? 6 : sc >= 7 ? 5 : sc >= 5 ? 3 : sc >= 3 ? 2 : 1, got = award(pts);
+      const sc = Q.score; if (sc >= 9 && SL.me) SL.event('game', `🧠 ${SL.me.name} حقق ${N(sc)} من ١٠ في تحدّي الصحابة`, `gq_${SL.me.sid}_${SL.dkey()}`); const pts = sc >= 9 ? 6 : sc >= 7 ? 5 : sc >= 5 ? 3 : sc >= 3 ? 2 : 1, got = award(pts);
       box.innerHTML = `<div class="center"><div style="font-size:56px">${sc >= 9 ? '🏆' : sc >= 6 ? '🌟' : '👍'}</div><h2>نتيجتك ${N(sc)} من ${N(Q.list.length)}</h2><div class="muted" style="line-height:1.9">${got ? `🎁 حصلت على +${N(got)} نقاط` : 'أخذت نقاط اليوم من قبل، أحسنت على المحاولة!'}</div>
         <div class="col" style="margin-top:12px"><button class="btn" data-act="wQuiz">🔁 العب مرة أخرى</button><button class="btn sec" data-act="closeSheet">إغلاق</button></div></div>`; return;
     }
@@ -160,7 +160,7 @@
   };
   const mDraw = () => {
     const box = $('#gm'); if (!box) return; const fin = Object.keys(M.done).length === M.cards.length / 2;
-    if (fin) { const pts = M.moves <= 10 ? 5 : M.moves <= 16 ? 3 : 2, got = award(pts); box.innerHTML = `<div class="center"><div style="font-size:56px">🏆</div><h2>أحسنت! أنهيت اللعبة بـ ${N(M.moves)} حركة</h2><div class="muted">${got ? `🎁 حصلت على +${N(got)} نقاط` : 'أخذت نقاط اليوم من قبل 👍'}</div><div class="col" style="margin-top:12px"><button class="btn" data-act="wMem">🔁 العب مرة أخرى</button><button class="btn sec" data-act="closeSheet">إغلاق</button></div></div>`; return; }
+    if (fin) { if (M.moves <= 10 && SL.me) SL.event('game', `🃏 ${SL.me.name} أنهى لعبة الذاكرة في ${N(M.moves)} حركات فقط`, `gm_${SL.me.sid}_${SL.dkey()}`); const pts = M.moves <= 10 ? 5 : M.moves <= 16 ? 3 : 2, got = award(pts); box.innerHTML = `<div class="center"><div style="font-size:56px">🏆</div><h2>أحسنت! أنهيت اللعبة بـ ${N(M.moves)} حركة</h2><div class="muted">${got ? `🎁 حصلت على +${N(got)} نقاط` : 'أخذت نقاط اليوم من قبل 👍'}</div><div class="col" style="margin-top:12px"><button class="btn" data-act="wMem">🔁 العب مرة أخرى</button><button class="btn sec" data-act="closeSheet">إغلاق</button></div></div>`; return; }
     box.innerHTML = `<div class="row" style="margin-bottom:8px"><h3 class="grow" style="margin:0">🃏 طابِق الصحابي بلقبه</h3><span class="badge num">حركات ${N(M.moves)}</span></div><div class="mgrid">${M.cards.map((c, i) => { const on = M.open.includes(i) || M.done[c.k]; return `<button class="mc ${on ? 'on' : ''} ${M.done[c.k] ? 'dn' : ''}" data-act="wFlip" data-i="${i}">${on ? E(c.s) : '❔'}</button>`; }).join('')}</div>`;
   };
   SL.act.wFlip = el => {
@@ -187,7 +187,7 @@
   };
   SL.act.wId = () => {
     const h = H(), L = life(); if (!h.showImg || !L || !SL.me) return ui.toast('تعذّر إنشاء البطاقة الآن'); const T = L.m.fajrTotal || 0;
-    h.showImg(drawId, { sid: SL.me.sid, name: SL.me.name, title: titleOf(T), rank: L.rk.r, T, best: L.m.fajrStreak || 0, bd: L.list.length, bt: SL.badgeTotal(), sb: unl(), sbt: SB().length, no: idNo(SL.me.sid) }, 'ashbal-id.png', '🪪 بطاقة هويتي');
+    h.showImg(drawId, { sid: SL.me.sid, name: SL.me.name, title: titleOf(T), rank: L.rk.r, T, best: L.m.fajrStreak || 0, bd: L.list.length, bt: SL.badgeTotal(), sb: unl(), sbt: SB().length, no: idNo(SL.me.sid) }, 'ashbal-id.png', '🪪 بطاقة هويتي', v => `🪪 ${SL.me.name} ${v} بطاقة هويته (${titleOf(T)})`);
   };
   const idBlock = () => { const T = total(); return `<div class="card center"><h3 style="margin:0 0 6px">🪪 بطاقة هويتي</h3><div style="font-size:20px;font-weight:800">${titleOf(T)}</div><div class="small muted" style="margin:4px 0 10px">رقم العضوية: <b class="num">${idNo(SL.me.sid)}</b></div><button class="btn block" data-act="wId">إنشاء بطاقتي كصورة</button></div>`; };
 
@@ -205,24 +205,57 @@
 
   /* ================= ٥) الشريط الإخباري المتحرك ================= */
   const tickOn = () => SL.settings && SL.settings.ticker !== false;
+  SL.event = (kind, text, key) => {
+    if (!SL.me || SL.demo || !text) return; const id = 'e_' + hash(key || (kind + text)).toString(36), now = Date.now();
+    const log = lsGet('news', []); if (!log.some(n => n.id === id)) { log.push({ id, t: now, x: text }); lsSet('news', log.filter(n => now - n.t < 3 * 864e5).slice(-60)); }
+    if ((SL.cache.events || []).some(e => e.id === id)) return;
+    const who = isStu() ? SL.me.name : 'الإدارة';
+    try { SL.queue('events', id, { sid: SL.me.sid || 'staff', name: who, kind, text: String(text).slice(0, 160), ts: now }, { merge: false }); } catch (e) { }
+    SL.cache.events = [{ id, sid: SL.me.sid || 'staff', name: who, kind, text, ts: now }].concat(SL.cache.events || []);
+  };
   const diffPF = () => {
     const h = H(); if (!h.PF) return; const PF = h.PF(), cur = {}; Object.keys(PF).forEach(k => { cur[k] = { rk: PF[k].rk || 0, tb: PF[k].tb || [] }; });
     const snap = lsGet('pfsnap', null); const had = snap && Object.keys(snap).length > 0;
     if (had && Object.keys(cur).length) {
-      const log = lsGet('news', []), now = Date.now(); let joined = 0;
+      let joined = 0;
       Object.keys(cur).forEach(sid => {
         const o = snap[sid], nm = (PF[sid].name || '').trim(); if (!nm) return;
-        if (!o) { if (joined++ < 2) log.push({ t: now, x: `👋 انضمّ ${nm} إلى أشبال الفجر` }); return; }
-        cur[sid].tb.forEach(k => { if (!o.tb.includes(k)) { const b = h.badgeInfo(k); if (b) log.push({ t: now, x: `🏅 ${nm} حصل على وسام «${b.title}»` }); } });
-        if (cur[sid].rk > o.rk) { const r = h.rankInfo(cur[sid].rk); log.push({ t: now, x: `🎖️ ${nm} ترقّى إلى رتبة ${r[2]} ${r[1]}` }); }
+        if (!o) { if (joined++ < 2) SL.event('join', `👋 انضمّ ${nm} إلى أشبال الفجر`, 'jn_' + sid); return; }
+        cur[sid].tb.forEach(k => { if (!o.tb.includes(k)) { const b = h.badgeInfo(k); if (b) SL.event('badge', `🏅 ${nm} حصل على وسام «${b.title}»`, 'bd_' + sid + '_' + k); } });
+        if (cur[sid].rk > o.rk) { const r = h.rankInfo(cur[sid].rk); SL.event('rank', `🎖️ ${nm} ترقّى إلى رتبة ${r[2]} ${r[1]}`, 'rn_' + sid + '_' + cur[sid].rk); }
       });
-      lsSet('news', log.filter(n => now - n.t < 3 * 864e5).slice(-40));
     }
     if (Object.keys(cur).length) lsSet('pfsnap', cur);
   };
+  /* ترتيب لوحة الشرف: من تقدّم ومن تفوّق على من */
+  const curBoard = () => { try { const now = new Date(), cur = SL.cycleOf(now), rng = SL.cycleRange(cur); return { c: cur, l: SL.aggregateAll(SL.allDays(), SL.allActs(), SL.allWird(), rng.from, rng.to).filter(b => b.pts > 0).slice(0, 12).map(b => ({ sid: b.sid, name: b.name, pts: Math.round(b.pts) })) }; } catch (e) { return { c: 0, l: [] }; } };
+  const rankWatch = () => {
+    if (!SL.me || !SL._daysLoaded) return; const B = curBoard(); if (!B.l.length) return; const snap = lsGet('board', null); lsSet('board', { c: B.c, t: Date.now(), l: B.l });
+    if (!snap || snap.c !== B.c || Date.now() - snap.t > 864e5) return;
+    const old = {}; snap.l.forEach((b, i) => { old[b.sid] = i + 1; }); let n = 0;
+    B.l.forEach((b, i) => {
+      const r1 = i + 1, r0 = old[b.sid] || 99; if (r1 >= r0 || r1 > 10 || n >= 4) return;
+      const passed = snap.l.filter(o => { const orr = old[o.sid], nr = (B.l.findIndex(x => x.sid === o.sid) + 1) || 99; return o.sid !== b.sid && orr < r0 && nr > r1; }).map(o => o.name);
+      const tx = r0 === 99 ? `🚀 ${b.name} يدخل لوحة الشرف في المركز ${N(r1)}` : r1 === 1 ? `👑 ${b.name} يتصدّر لوحة الشرف الآن${passed.length ? ' بعد أن تفوّق على ' + passed[0] : ''}` : `📈 ${b.name} صعد من المركز ${N(r0)} إلى المركز ${N(r1)}${passed.length ? ' وتفوّق على ' + passed.slice(0, 2).join(' و') : ''}`;
+      SL.event('rankup', tx, `ru_${B.c}_${b.sid}_${r0}_${r1}_${Math.floor(b.pts / 10)}`); n++;
+    });
+  };
+  /* كسر الحواجز: نقاط، فجر متصل، أيام الفجر، شجرة، بطاقات، رحلة */
+  const msWatch = () => {
+    if (!isStu() || !SL._daysLoaded) return; const L = life(); if (!L) return; const T = L.m.fajrTotal || 0, pts = Math.round(L.m.points || 0), cs = curStreak(), lv = lvOf(T), un = unl(), lp = lap(T), st = lsGet('ms', null), nm = SL.me.name, sid = SL.me.sid;
+    lsSet('ms', { pts, T, cs, lv, un, lp }); if (!st) return;
+    [100, 250, 500, 1000, 1500, 2000, 3000, 5000, 10000, 20000].forEach(th => { if (st.pts < th && pts >= th) SL.event('barrier', `💥 ${nm} يكسر حاجز ${N(th)} نقطة!`, `bar_${sid}_${th}`); });
+    [3, 7, 10, 14, 21, 30, 40, 50, 75, 100].forEach(th => { if (st.cs < th && cs >= th) SL.event('streak', `🔥 ${nm} أكمل ${N(th)} ${th > 10 ? 'يوماً' : 'أيام'} متتالية من صلاة الفجر`, `st_${sid}_${th}_${SL.dkey()}`); });
+    [7, 10, 20, 30, 40, 50, 75, 100, 150, 200, 365].forEach(th => { if (st.T < th && T >= th) SL.event('fajr', `🌅 ${nm} صلّى الفجر ${N(th)} يوماً`, `ft_${sid}_${th}`); });
+    if (lv > st.lv) SL.event('tree', `🌳 شجرة ${nm} صارت «${LVN[lv]}»`, `tr_${sid}_${lv}`);
+    if (un > st.un && SB()[un - 1]) SL.event('card', `🌟 ${nm} فتح بطاقة ${SB()[un - 1].n}`, `cd_${sid}_${un}`);
+    if (lp > st.lp) SL.event('lap', `🗺️ ${nm} أتمّ رحلة الأربعين`, `lp_${sid}_${st.lp}`);
+  };
   const newsItems = () => {
     const out = [], today = SL.dkey(), D = SL.cache.daysAll || {}, now = Date.now();
-    lsGet('news', []).slice().reverse().slice(0, 8).forEach(n => out.push(n.x));
+    const evs = (SL.cache.events || []).filter(e => e && e.text && now - (e.ts || 0) < 3 * 864e5).sort((a, b) => (b.ts || 0) - (a.ts || 0)).map(e => e.text);
+    Array.from(new Set(evs.concat(lsGet('news', []).slice().reverse().map(n => n.x)))).slice(0, 14).forEach(x => out.push(x));
+    const BD = curBoard().l; for (let i = 0, k = 0; i < Math.min(7, BD.length - 1) && k < 2; i++) { const g = BD[i].pts - BD[i + 1].pts; if (g >= 0 && g <= 8) { out.push(`🏁 منافسة ساخنة على المركز ${N(i + 1)}: ${BD[i].name} و${BD[i + 1].name} يفصل بينهما ${N(g)} نقطة فقط`); k++; } }
     const docs = Object.keys(D).map(k => D[k]).filter(d => d && d.sid && d.date && d.p);
     const fj = docs.filter(d => d.date === today && d.p.fajr).length; if (fj) out.push(`🌅 صلّى الفجر اليوم ${N(fj)} من أشبال الفجر، تقبّل الله منهم`);
     const wk = new Set(); for (let i = 0; i < 7; i++) wk.add(SL.dkey(new Date(now - i * 864e5))); let pr = 0; docs.forEach(d => { if (wk.has(d.date)) ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(p => { if (d.p[p]) pr++; }); }); if (pr > 5) out.push(`🕌 سُجّلت ${N(pr)} صلاة هذا الأسبوع على المنصة`);
@@ -230,10 +263,11 @@
     Object.keys(by).forEach(sid => { const e = by[sid], dd = new Date(now); if (!e.s.has(SL.dkey(dd))) dd.setDate(dd.getDate() - 1); let c = 0; while (e.s.has(SL.dkey(dd)) && c < 400) { c++; dd.setDate(dd.getDate() - 1); } if (c >= 2 && (!best || c > best.c)) best = { n: e.n, c }; });
     if (best) out.push(`🔥 أطول سلسلة فجر الآن: ${best.n} — ${N(best.c)} يوماً متتالياً`);
     (SL.cache.ann || []).filter(a => a.kind !== 'honor' && a.show !== false).slice(0, 3).forEach(a => { const t = (a.title || a.text || '').toString().replace(/\s+/g, ' ').trim().slice(0, 90); if (t) out.push('📢 ' + t); });
-    (SL.cache.dhikr || []).forEach(d => { const age = now - (d.ts || 0); if (age > 5 * 864e5) return; if (d.kind === 'challenge' && d.title && d.show !== false) out.push(`🎯 تحدٍّ جديد: ${d.title}`); else if (d.kind === 'video' && d.title && d.show !== false) out.push(`🎬 فيديو جديد: ${d.title}`); else if (d.kind === 'top10') out.push('🎓 صدرت شهادات تقدير أفضل الطلاب لهذا الشهر'); else if (d.kind === 'donor' && d.name && d.show !== false) out.push(`🤝 شكراً للمساهم ${d.name}`); });
+    (SL.cache.dhikr || []).forEach(d => { const age = now - (d.ts || 0); if (age > 5 * 864e5) return; if (d.kind === 'challenge' && d.title && d.show !== false) out.push(`🎯 تحدٍّ جديد: ${d.title}`); else if (d.kind === 'video' && d.title && d.show !== false) out.push(`🎬 فيديو جديد: ${d.title}`); else if (d.kind === 'top10') out.push('🎓 صدرت شهادات تقدير أفضل الطلاب لهذا الشهر'); else if (d.kind === 'donor' && d.name && d.show !== false) out.push(`🤝 ${d.name} شريك جديد في دعم المنصة — جزاه الله خيراً`); else if (d.kind === 'dua' && d.title) out.push(`🤲 دعاء جديد: ${d.title}`); else if (d.kind === 'dhikr' && d.title) out.push(`📿 ذكر جديد: ${d.title}`); else if (d.kind === 'quiz') out.push('❓ سؤال اليوم الجديد متاح الآن'); else if (d.kind === 'deed' && d.title) out.push(`🌙 عمل صالح جديد: ${d.title}`); });
+    (SL.cache.wird || []).slice(0, 1).forEach(w => { if (now - (w.ts || 0) < 3 * 864e5) out.push('📖 ورد جديد متاح في تبويب الورد'); });
     if (isStu()) { const T = total(), U = unl(); if (U < SB().length) out.push(`🌟 باقي ${N((U + 1) * 3 - T)} يوم فجر على بطاقة صحابي جديدة`); if (wilted()) out.push('🥀 شجرتك تنتظر فجرك اليوم لتعود خضراء'); }
     if (out.length < 3) ['🌅 صلاة الفجر في جماعة نور وبركة وأمان', '📖 خيركم من تعلّم القرآن وعلّمه', '🤲 اللهم بارك لنا في أشبال الفجر وتقبّل منهم'].forEach(x => out.push(x));
-    return Array.from(new Set(out)).slice(0, 18);
+    return Array.from(new Set(out)).slice(0, 26);
   };
   SL.tickerHtml = () => !SL.me || !tickOn() ? '' : `<div class="tick" id="tick" dir="ltr"><div class="tkl">🔔 آخر الأخبار</div><div class="tkw"><div class="tkt" id="tkt"></div></div></div>`;
   let lastSig = '';
@@ -242,8 +276,9 @@
     el.innerHTML = items.map(t => `<span dir="rtl">${E(t)}</span>`).join('<i>✦</i>'); const w = $('#tkw') || el.parentNode, dur = Math.max(30, Math.round((el.scrollWidth + w.clientWidth) / 62)); el.style.setProperty('--d', dur + 's');
     const hd = $('header.top'); if (hd) document.documentElement.style.setProperty('--hh', hd.offsetHeight + 'px');
   };
-  SL.on('data', () => { try { diffPF(); paintTick(); } catch (e) { } });
+  SL.on('data', () => { try { diffPF(); rankWatch(); msWatch(); paintTick(); } catch (e) { console.warn('world', e); } });
   setInterval(() => { try { paintTick(); } catch (e) { } }, 60000);
   new MutationObserver(() => { if ($('#tkt') && !$('#tkt').childNodes.length) setTimeout(() => paintTick(true), 50); }).observe(document.body, { childList: true, subtree: true });
+  SL._w = { rankWatch, curBoard, msWatch, diffPF, newsItems };
   SL.act.tickToggle = () => { SL.settings.ticker = SL.settings.ticker === false; SL.saveSettings(); SL.render(true); };
 })(window.SL);

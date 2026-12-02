@@ -425,14 +425,16 @@
   };
   const blobOf = (c) => new Promise((res, rej) => { try { c.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'); } catch (e) { rej(e); } });
   const makeImg = async (draw, o) => { let c = await draw(o); try { return await blobOf(c); } catch (e) { c = await draw(Object.assign({}, o, { noLogo: true })); return blobOf(c); } };
-  const showImg = async (draw, o, fname, title) => {
+  const showImg = async (draw, o, fname, title, evt) => {
     ui.toast('جارٍ التجهيز…', 1500);
-    try { const b = await makeImg(draw, o), url = URL.createObjectURL(b); SL._hi = { url, fname };
+    try { const b = await makeImg(draw, o), url = URL.createObjectURL(b); SL._hi = { url, fname, evt };
       ui.sheet(`<h2 style="margin:0 0 8px;text-align:center;font-size:18px">${E(title)}</h2><img src="${url}" alt="" style="width:100%;border-radius:12px;border:1px solid var(--border)"><div class="row" style="margin-top:10px;gap:8px"><button class="btn grow" data-act="hiSave">⬇️ تحميل كصورة</button><button class="btn sec grow" data-act="hiPrint">🖨️ طباعة</button></div>`); }
     catch (e) { ui.toast('تعذّر إنشاء الصورة'); }
   };
-  SL.act.hiSave = () => { const a = document.createElement('a'); a.href = SL._hi.url; a.download = SL._hi.fname; document.body.appendChild(a); a.click(); a.remove(); };
+  SL.act.hiSave = () => { hiEvt('حفظ'); const a = document.createElement('a'); a.href = SL._hi.url; a.download = SL._hi.fname; document.body.appendChild(a); a.click(); a.remove(); };
+  const hiEvt = v => { const h = SL._hi; if (h && h.evt && SL.event) { try { SL.event('print', h.evt(v), 'pr_' + (SL.me ? SL.me.sid : '') + '_' + h.fname + '_' + v + '_' + SL.dkey()); } catch (e) { } } };
   SL.act.hiPrint = () => {
+    hiEvt('طبع');
     const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:-9999px;width:1px;height:1px;border:0'; document.body.appendChild(f);
     f.srcdoc = `<html><head><style>@page{margin:0}html,body{margin:0}img{width:100%;display:block}</style></head><body><img src="${SL._hi.url}"></body></html>`;
     f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { ui.toast('تعذّرت الطباعة — حمّل الصورة واطبعها'); } setTimeout(() => f.remove(), 60000); };
@@ -440,7 +442,7 @@
 
   /* ---------- الشهادات (الطالب) ---------- */
   const certCards = () => { const m = myCerts(); if (!m.length) return ''; return `<div class="card"><h3 style="margin:0 0 8px">🎓 شهاداتي</h3><div class="col">${m.map(c => `<div class="prow" style="align-items:center"><div class="ic">${['', '🥇', '🥈', '🥉'][c.e.rank] || '🏅'}</div><div class="grow"><div class="nm">المركز ${ORD[c.e.rank]} — ${ymName(c.ym)}</div><div class="tm">${N(c.e.fajrStreak)} يوم فجر متصل</div></div><button class="btn sm" data-act="hCert" data-ym="${c.ym}" data-r="${c.e.rank}">عرض</button></div>`).join('')}</div></div>`; };
-  SL.act.hCert = el => { const t = tops().find(x => x.ym === el.dataset.ym), e = t && t.list.find(x => x.rank === +el.dataset.r && (!SL.me || isStaff() ? true : x.sid === SL.me.sid)); if (!e) return; showImg(drawCert, { name: e.name, rank: e.rank, fajrStreak: e.fajrStreak, fajrDays: e.fajrDays, ym: t.ym }, `certificate-${t.ym}-${e.rank}.png`, '🎓 شهادة تقدير'); };
+  SL.act.hCert = el => { const t = tops().find(x => x.ym === el.dataset.ym), e = t && t.list.find(x => x.rank === +el.dataset.r && (!SL.me || isStaff() ? true : x.sid === SL.me.sid)); if (!e) return; showImg(drawCert, { name: e.name, rank: e.rank, fajrStreak: e.fajrStreak, fajrDays: e.fajrDays, ym: t.ym }, `certificate-${t.ym}-${e.rank}.png`, '🎓 شهادة تقدير', v => `🎓 ${e.name} ${v} شهادة تقدير المركز ${ORD[e.rank]} لشهر ${ymName(t.ym)}`); };
 
   /* ---------- التقرير الشهري (الطالب) ---------- */
   SL.act.hReport = el => {
@@ -452,7 +454,7 @@
       <div class="small" style="line-height:1.9;margin:12px 0;text-align:center">${E(repMsg(s))}</div>
       <button class="btn block" data-act="hRepImg">🖼️ حفظ التقرير كصورة</button>`);
   };
-  SL.act.hRepImg = () => { const r = SL._hrep; if (!r) return; ui.close(); showImg(drawReport, { name: SL.me.name, ym: r.ym, s: r.s }, `report-${r.ym}.png`, '📊 تقريري الشهري'); };
+  SL.act.hRepImg = () => { const r = SL._hrep; if (!r) return; ui.close(); showImg(drawReport, { name: SL.me.name, ym: r.ym, s: r.s }, `report-${r.ym}.png`, '📊 تقريري الشهري', v => `📊 ${SL.me.name} ${v} تقريره الشهري لشهر ${ymName(r.ym)}`); };
 
   /* ================= الإدارة: التقرير الشهري الشامل ================= */
   const MR = SL._mr = { ym: ymOf(new Date()), rows: null, busy: false, err: '' };
@@ -476,7 +478,7 @@
     const b = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `ashbal-report-${MR.ym}.csv`; document.body.appendChild(a); a.click(); a.remove();
   };
   SL.act.mrPub = () => { if (!MR.rows) return; const n = publishTop10(MR.ym, MR.rows); ui.toast(n ? `تم نشر شهادات أفضل ${N(n)} ✓` : 'لا يوجد متصدرون للنشر'); SL.render(true); };
-  SL.act.mrCert = el => { const r = scored(MR.rows || [])[+el.dataset.i]; if (!r) return; showImg(drawCert, { name: r.name, rank: +el.dataset.i + 1, fajrStreak: r.fajrStreak, fajrDays: r.fajrDays, ym: MR.ym }, `certificate-${MR.ym}-${+el.dataset.i + 1}.png`, '🎓 شهادة تقدير'); };
+  SL.act.mrCert = el => { const r = scored(MR.rows || [])[+el.dataset.i]; if (!r) return; showImg(drawCert, { name: r.name, rank: +el.dataset.i + 1, fajrStreak: r.fajrStreak, fajrDays: r.fajrDays, ym: MR.ym }, `certificate-${MR.ym}-${+el.dataset.i + 1}.png`, '🎓 شهادة تقدير', v => `🎓 ${v === 'طبع' ? 'طُبعت' : 'حُفظت'} شهادة تقدير ${r.name} — المركز ${N(+el.dataset.i + 1)} لشهر ${ymName(MR.ym)}`); };
   (SL.xTabs = SL.xTabs || []).push(['mreport', '📊 التقرير الشهري', tMR]);
 
   /* ---------- تلقائي: نشر أفضل ١٠ للشهر الماضي + تهنئة الطالب ---------- */

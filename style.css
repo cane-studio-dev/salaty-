@@ -529,19 +529,42 @@ nav.bottom button .dot{position:absolute;top:0;right:50%;margin-right:-22px;min-
 .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mc{aspect-ratio:1/.8;border:2px solid var(--border);border-radius:14px;background:var(--card2);font-size:14px;font-weight:700;padding:4px;cursor:pointer;transition:.25s;line-height:1.4}
 .mc.on{background:var(--accent);color:var(--on);border-color:var(--accent)}.mc.dn{background:var(--ok);border-color:var(--ok);color:#fff}
-/* الشريط الإخباري */
-.tick{position:sticky;top:var(--hh,58px);z-index:19;display:flex;align-items:stretch;gap:0;background:var(--card2);border-bottom:1px solid var(--border);overflow:hidden;height:34px}
-.tkl{flex:none;display:grid;place-items:center;padding:0 12px;background:var(--accent);color:var(--on);font-size:12.5px;font-weight:800;white-space:nowrap;order:2}
+/* الشريط الإخباري — يتجه نحو اليمين، وتصميمه يتغير كلياً مع كل سمة */
+.tick{position:sticky;top:var(--hh,58px);z-index:19;display:flex;align-items:stretch;background:var(--card2);border-bottom:1px solid var(--border);overflow:hidden;height:36px}
+.tkl{flex:none;display:flex;align-items:center;gap:5px;padding:0 12px;background:var(--accent);color:var(--on);font-size:12.5px;font-weight:800;white-space:nowrap;order:2}
 .tkw{flex:1;overflow:hidden;position:relative;order:1}
-.tkt{display:inline-flex;align-items:center;gap:26px;height:34px;padding-left:100%;white-space:nowrap;font-size:13.5px;font-weight:600;color:var(--text);animation:tkmove var(--d,60s) linear infinite;will-change:transform}
-.tkt i{font-style:normal;color:var(--accent);opacity:.8}
+.tkt{display:inline-flex;flex-direction:row-reverse;align-items:center;gap:28px;height:100%;padding-left:100%;white-space:nowrap;font-size:13.5px;font-weight:600;color:var(--text);animation:tkmove var(--d,60s) linear infinite;will-change:transform}
+.tkt i{font-style:normal;font-size:0;opacity:.9}.tkt i::before{content:'✦';font-size:13px;color:var(--accent)}
 .tick:active .tkt{animation-play-state:paused}
-@keyframes tkmove{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@keyframes tkmove{from{transform:translateX(-100%)}to{transform:translateX(0)}}
 @media (prefers-reduced-motion:reduce){.tkt{animation:none;padding-left:0}.tkw{overflow-x:auto}}
-[data-theme=light] .tick{margin:8px 12px 0;border-radius:99px;border:0;box-shadow:0 4px 14px rgba(15,107,80,.12)}
-[data-theme=dawn] .tick{margin:8px 12px 0;border-radius:99px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85)}
-[data-theme=dark] .tick{background:#0d0d10;border-bottom:1px solid #3a3322;border-radius:0}
-[data-theme=emerald] .tick{background:#06382a;border-bottom:1px solid var(--accent)}
-[data-theme=emerald] .tkl{color:#0a2a20}
-[data-theme=winter] .tick{background:#f3e4cb;border-bottom:3px double #b98a5e}
-[data-theme=night] .tick{background:transparent;border-bottom:1px solid #3a3126}
+/* ١) الأخضر: كبسولة عائمة وشارة دائرية */
+[data-theme=light] .tick{margin:10px 12px 2px;height:40px;border-radius:99px;border:0;background:#fff;box-shadow:0 8px 22px rgba(15,107,80,.16)}
+[data-theme=light] .tkl{margin:4px;padding:0 14px;border-radius:99px;background:linear-gradient(135deg,#14a07a,#0a5a43);color:#fff}
+[data-theme=light] .tkt i::before{content:'●';font-size:9px;color:#14a07a}
+/* ٢) الداكن: شريط ذهبي رفيع وشارة مربعة حادة */
+[data-theme=dark] .tick{height:32px;background:#09090b;border-top:1px solid var(--accent);border-bottom:1px solid #3a3322;border-radius:0}
+[data-theme=dark] .tkl{background:transparent;color:var(--accent2);border-inline-start:1px solid var(--accent);border-radius:0;letter-spacing:.6px;font-family:'Amiri',serif;font-size:14px}
+[data-theme=dark] .tkt{font-family:'Amiri',serif;font-size:15px;font-weight:400;color:#e8dfc7;letter-spacing:.3px}
+[data-theme=dark] .tkt i::before{content:'◆';font-size:8px;color:var(--accent)}
+/* ٣) الشتوي: شريط ورقي بحافة مزدوجة وختم */
+[data-theme=winter] .tick{height:38px;background:#f6e9d0;border-top:2px solid #7a3f26;border-bottom:2px solid #7a3f26;box-shadow:inset 0 0 0 2px #f6e9d0,inset 0 0 0 3px #b98a5e}
+[data-theme=winter] .tkl{background:#8c4a2f;color:#ffe9c9;margin:5px 8px;border:2px dashed #ffe9c9;border-radius:6px;transform:rotate(-1.5deg);padding:0 10px}
+[data-theme=winter] .tkt{font-family:'Amiri',serif;font-size:15.5px;color:#4a2e1f}
+[data-theme=winter] .tkt i::before{content:'❖';color:#8c4a2f}
+/* ٤) الفجر: كبسولة زجاجية وشارة متدرجة */
+[data-theme=dawn] .tick{margin:10px 12px 2px;height:40px;border-radius:99px;background:rgba(255,255,255,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 26px rgba(111,111,224,.22)}
+[data-theme=dawn] .tkl{margin:4px;border-radius:99px;background:linear-gradient(135deg,#6f6fe0,#c08be0);color:#fff}
+[data-theme=dawn] .tkt{color:#3b3b7a}[data-theme=dawn] .tkt i::before{content:'✧';color:#a07be0;font-size:14px}
+/* ٥) الزمردي: شريط بإطار ذهبي مزدوج وشارة بشكل قوس */
+[data-theme=emerald] .tick{height:40px;background:linear-gradient(180deg,#06382a,#042a20);border-top:3px double var(--accent);border-bottom:3px double var(--accent)}
+[data-theme=emerald] .tkl{background:linear-gradient(180deg,#f0d78c,#c4a04a);color:#0a2a20;border-radius:20px 20px 0 0;margin-top:5px;padding:0 14px;font-family:'Amiri',serif;font-size:14.5px}
+[data-theme=emerald] .tkt{font-family:'Amiri',serif;font-size:16px;font-weight:400;color:#f3e7c3}
+[data-theme=emerald] .tkt i::before{content:'۞';font-size:15px;color:var(--accent)}
+/* ٦) الليلي: خط واحد هادئ وتنبيه نقطي بلا خلفية */
+[data-theme=night] .tick{height:30px;background:transparent;border:0;border-bottom:1px solid #3a3126}
+[data-theme=night] .tkl{background:transparent;color:var(--accent2);font-weight:600;font-size:12px;padding:0 10px 0 4px}
+[data-theme=night] .tkl::before{content:'●';color:var(--accent);font-size:8px;animation:tkblink 1.6s infinite}
+[data-theme=night] .tkt{font-size:13px;font-weight:400;color:var(--muted);gap:40px}
+[data-theme=night] .tkt i::before{content:'—';color:#4a4033}
+@keyframes tkblink{50%{opacity:.25}}

@@ -90,6 +90,7 @@
     listen(db.collection('acts').where('date', '>=', SL.rangeFrom()), s => { SL.cache.actsAll = snapMap(s); });
     listen(db.collection('wirdDone').where('date', '>=', SL.rangeFrom()), s => { SL.cache.wirdAll = snapMap(s); SL._wirdLoaded = true; SL.cache.wirdDone = snapArr(s).filter(d => d.date === SL.dkey()); });
     listen(db.collection('dhikr').orderBy('ts', 'desc').limit(100), s => { SL.cache.dhikr = snapArr(s); });
+    try { unsubs.push(db.collection('events').orderBy('ts', 'desc').limit(80).onSnapshot(s => { SL.cache.events = snapArr(s); saveCache(); notify(); }, e => console.warn('events', e.code))); } catch (e) { }
     if (isStaff) {
       listen(db.collection('users'), s => { SL.cache.users = snapArr(s); });
       listen(db.collection('messages').where('to', '==', 'staff'), s => { SL.cache.staffMsgs = snapArr(s); });

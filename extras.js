@@ -66,7 +66,7 @@
       const done = completions(c, D).some(x => x.sid === SL.me.sid); if (done) return;
       if (progress(c, SL.me.sid, D) >= (+c.target || 1)) {
         SL.actSet('c_' + c.id, { n: +c.target, g: +c.target, ts: Date.now(), done: Date.now(), title: c.title, rev: c.rev || 0 }); try { SL.sound.play('wird'); } catch (e) {}
-        ui.toast(`🎉 أنجزت تحدي «${c.title}»! تم إبلاغ الإدارة`, 6000); SL._chalJustDone = c.id;
+        ui.toast(`🎉 أنجزت تحدي «${c.title}»! تم إبلاغ الإدارة`, 6000); SL._chalJustDone = c.id; SL.event && SL.event('chal', `🎯 ${SL.me.name} أنجز تحدّي «${c.title}»`, 'ch_' + c.id + '_' + SL.me.sid);
       }
     });
   };
