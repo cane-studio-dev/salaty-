@@ -233,10 +233,10 @@
     const sp = SPECIAL.map((s, i) => ({ s, i, on: s[3](m) }));
     const cm = myMonth(ymOf(new Date())), best3 = best.slice(0, 3), mine = myCerts();
     return `<div class="card"><div class="pfhead"><div data-act="hAvatar" style="cursor:pointer;position:relative">${SL.avatarHtml(SL.me.sid, 96, 0)}<span style="position:absolute;bottom:-2px;inset-inline-end:-2px;background:var(--accent);color:var(--on);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:2px solid var(--card)">📷</span></div>
-      <div class="nm">${E(SL.me.name)}</div><div class="muted small num" dir="ltr">${E(SL.me.phone || '')}</div><div>${rk.r[2]} <b>${rk.r[1]}</b> · <span class="num">${N(m.points)}</span> نقطة</div>
+      <div class="nm">${E(SL.me.name)}</div>${SL.founderBadge(SL.me.sid)}<div class="muted small num" dir="ltr">${E(SL.me.phone || '')}</div><div>${rk.r[2]} <b>${rk.r[1]}</b> · <span class="num">${N(m.points)}</span> نقطة</div>
       <div class="bdgrow" style="justify-content:center">${best3.map(bdg).join('')}</div></div>
       <div class="bar" style="margin-top:12px"><i style="width:${rk.pct}%"></i></div><div class="small muted" style="margin-top:4px;text-align:center">${rk.next ? `باقي <b class="num">${N(rk.left)}</b> نقطة لرتبة ${rk.next[2]} ${rk.next[1]}` : 'أعلى رتبة 👑'}</div>
-      <div class="pfbtns"><button class="btn sec" data-act="hAvatar"><span>📷</span>صورتي</button><button class="btn sec" data-act="hBg"><span>🖼️</span>الخلفية</button><button class="btn sec" data-act="tab" data-t="settings"><span>🎨</span>المظهر</button><button class="btn sec" data-act="tab" data-t="messages"><span>💬</span>الرسائل</button><button class="btn sec" data-act="tab" data-t="world"><span>🌟</span>عالم الأشبال</button><button class="btn sec" data-act="tab" data-t="settings"><span>⚙️</span>الإعدادات</button></div></div>
+      <div class="pfbtns"><button class="btn sec" data-act="hAvatar"><span>📷</span>صورتي</button><button class="btn sec" data-act="hBg"><span>🖼️</span>الخلفية</button><button class="btn sec" data-act="tab" data-t="settings"><span>🎨</span>المظهر</button><button class="btn sec" data-act="tab" data-t="messages"><span>💬</span>الرسائل</button><button class="btn sec" data-act="tab" data-t="world"><span>🌟</span>عالم الأشبال</button><button class="btn sec" data-act="tab" data-t="kit"><span>🧭</span>ركن الأشبال</button><button class="btn sec" data-act="tab" data-t="settings"><span>⚙️</span>الإعدادات</button></div></div>
       <div class="card"><div class="row"><h3 class="grow" style="margin:0">📅 إنجازي في ${ymName(ymOf(new Date()))}</h3><button class="btn sm" data-act="hReport">📊 التقرير</button></div>
         <div class="row" style="gap:14px;margin-top:10px"><div class="ringp" style="--p:${cm.fajrPct}%"><b class="num">${N(cm.fajrPct)}٪</b></div><div class="grow small" style="line-height:2">🌅 أيام الفجر: <b class="num">${N(cm.fajrTotal)}/${N(cm.elapsed)}</b><br>🕌 الصلوات: <b class="num">${N(cm.prayers)}</b> · 📖 القرآن: <b class="num">${N(cm.pages)}</b> صفحة<br>📿 التسبيح: <b class="num">${N(cm.dhikr)}</b> · 🌙 الورد: <b class="num">${N(cm.wird)}</b> يوم</div></div>
         <button class="btn sec block" style="margin-top:10px" data-act="hReport" data-ym="${prevYm()}">تقرير ${ymName(prevYm())}</button></div>
@@ -262,12 +262,12 @@
     if (!board.length) return '<div class="empty">لا توجد بيانات بعد في هذه الدورة. ابدأ بتسجيل صلواتك لتكون أول المتصدرين 🌟</div>';
     const medals = ['🥇', '🥈', '🥉'];
     return `<div class="podium">${board.map((b, i) => { const p = prof(b.sid), tb = ((b.sid === me.sid ? (SL.honorLife() || {}).top && SL.honorLife().top.map(x => x.k) : p.tb) || []).map(byKey).filter(Boolean);
-      return `<div class="hrow hr2 ${b.sid === me.sid ? 'me' : ''} ${i < 3 ? 'top' + (i + 1) : ''}" data-act="hView" data-s="${E(b.sid)}" data-r="${i + 1}" style="cursor:pointer"><div class="rk">${medals[i] || N(i + 1)}</div>${SL.avatarHtml(b.sid, 46, i + 1)}<div class="grow" style="min-width:0"><div class="nm">${E(b.name)}${b.sid === me.sid ? ' (أنت)' : ''}</div><div class="bdgrow" style="margin:2px 0">${tb.map(bdg).join('')}</div><div class="small muted">${N(b.cnt)} صلاة · ${N(b.dh)} تسبيح · ${N(b.qr)} صفحة قرآن · ${N(b.wd)} ورد</div></div><div class="pt num">${N(b.pts)}<div class="small muted" style="font-weight:400">نقطة</div></div></div>`; }).join('')}</div>`;
+      return `<div class="hrow hr2 ${b.sid === me.sid ? 'me' : ''} ${i < 3 ? 'top' + (i + 1) : ''}" data-act="hView" data-s="${E(b.sid)}" data-r="${i + 1}" style="cursor:pointer"><div class="rk">${medals[i] || N(i + 1)}</div>${SL.avatarHtml(b.sid, 46, i + 1)}<div class="grow" style="min-width:0"><div class="nm">${E(b.name)}${b.sid === me.sid ? ' (أنت)' : ''}</div>${SL.founderBadge(b.sid)}<div class="bdgrow" style="margin:2px 0">${tb.map(bdg).join('')}</div><div class="small muted">${N(b.cnt)} صلاة · ${N(b.dh)} تسبيح · ${N(b.qr)} صفحة قرآن · ${N(b.wd)} ورد</div></div><div class="pt num">${N(b.pts)}<div class="small muted" style="font-weight:400">نقطة</div></div></div>`; }).join('')}</div>`;
   };
   SL.act.hView = el => {
     const sid = el.dataset.s, r = +el.dataset.r || 0, p = prof(sid), u = ((SL.cache.users || []).find(x => x.sid === sid)) || {}, nm = p.name || (el.querySelector('.nm') || {}).textContent || '';
     const tb = ((sid === (SL.me || {}).sid ? ((SL.honorLife() || {}).top || []).map(x => x.k) : p.tb) || []).map(byKey).filter(Boolean), rk = RANKS[p.rk] || RANKS[0];
-    ui.sheet(`<div class="pfhead">${SL.avatarHtml(sid, 100, r)}<div class="nm">${E(nm.replace(' (أنت)', ''))}</div><div>${rk[2]} <b>${rk[1]}</b></div>${r ? `<div class="badge acc num">الترتيب ${N(r)} في الدورة</div>` : ''}
+    ui.sheet(`<div class="pfhead">${SL.avatarHtml(sid, 100, r)}<div class="nm">${E(nm.replace(' (أنت)', ''))}</div>${SL.founderBadge(sid)}<div>${rk[2]} <b>${rk[1]}</b></div>${r ? `<div class="badge acc num">الترتيب ${N(r)} في الدورة</div>` : ''}
       ${tb.length ? `<div class="hint" style="margin-top:6px">أعلى أوسمته</div><div class="bdgrow" style="justify-content:center">${tb.map(bdg).join('')}</div>` : '<div class="muted small">لم يحصل على أوسمة بعد</div>'}</div>
       <button class="btn sec block" style="margin-top:14px" data-act="closeSheet">إغلاق</button>`);
   };
@@ -405,6 +405,25 @@
     SL.cache.dhikr = [Object.assign({ id: 'certsign' }, d)].concat((SL.cache.dhikr || []).filter(x => x.id !== 'certsign')); ui.toast('تم حفظ التوقيعات ✓'); SL.render(true);
   };
   SL.act.sgPrev = () => { sgRead(); const keep = signCfg(), tmp = { id: 'certsign', kind: 'certsign', gm: SG.gm, ex: SG.ex }; SL.cache.dhikr = [tmp].concat((SL.cache.dhikr || []).filter(x => x.id !== 'certsign')); showImg(drawCert, { name: 'اسم الطالب', rank: 1, fajrStreak: 30, fajrDays: 28, ym: ymOf(new Date()) }, 'preview.png', '🎓 معاينة'); setTimeout(() => { SL.cache.dhikr = (keep && keep.id ? [keep] : []).concat((SL.cache.dhikr || []).filter(x => x.id !== 'certsign')); }, 1500); };
+
+  /* ================= مؤسسو التطبيق (شارة بجوار الاسم) ================= */
+  const founders = () => ((SL.cache.settings || {}).founders) || [];
+  SL.founderOf = sid => founders().find(f => f.sid === sid);
+  SL.founderBadge = sid => { const f = SL.founderOf(sid); return f ? `<span class="fnd">⭐ ${E(f.t || 'مؤسس التطبيق')}</span>` : ''; };
+  const FD = { q: '' };
+  const tFounders = () => {
+    if (!isSuper()) return '<div class="card"><div class="empty">هذا القسم للإدارة العليا فقط.</div></div>';
+    const cur = founders(), q = FD.q.trim(), st = (SL.cache.users || []).filter(u => u.role === 'student' && (!q || (u.name || '').includes(q) || (u.phone || '').includes(q))).slice(0, 40);
+    return `<div class="card"><h2 style="margin:0 0 4px;font-size:18px">⭐ مؤسسو التطبيق</h2><div class="hint">تظهر شارة ذهبية بجوار اسم المؤسس في لوحة الشرف وملفه الشخصي وصفحات الجميع.</div>
+      <div class="col" style="margin-top:8px">${cur.map(f => `<div class="prow" style="align-items:center"><div class="ic">⭐</div><div class="grow"><div class="nm">${E(f.name)}</div><div class="tm">${E(f.t)}</div></div><button class="btn sm sec" data-act="fdDel" data-s="${E(f.sid)}">إزالة</button></div>`).join('') || '<div class="empty">لم يُحدَّد مؤسسون بعد.</div>'}</div></div>
+      <div class="card"><h3>➕ إضافة مؤسس</h3><div class="col"><input type="text" id="fdT" value="مؤسس التطبيق" maxlength="30" placeholder="اللقب (مثال: مؤسسة التطبيق)"><div class="row" style="gap:8px"><input type="text" id="fdQ" class="grow" placeholder="ابحث بالاسم أو الهاتف" value="${E(FD.q)}"><button class="btn sm" data-act="fdFind">بحث</button></div>
+      ${st.map(u => `<div class="prow" style="align-items:center"><div class="grow"><div class="nm">${E(u.name)}</div><div class="tm num" dir="ltr">${E(u.phone || '')}</div></div><button class="btn sm" data-act="fdAdd" data-s="${E(u.sid)}">تعيين</button></div>`).join('') || '<div class="empty">لا نتائج.</div>'}</div></div>`;
+  };
+  const fdSave = list => { SL.queue('settings', 'app', { founders: list }, { merge: true }); SL.cache.settings = Object.assign({}, SL.cache.settings || {}, { founders: list }); SL.render(true); };
+  SL.act.fdFind = () => { FD.q = (($('#fdQ') || {}).value || ''); SL.render(true); };
+  SL.act.fdAdd = el => { const u = (SL.cache.users || []).find(x => x.sid === el.dataset.s); if (!u) return; const t = ((($('#fdT') || {}).value) || 'مؤسس التطبيق').trim().slice(0, 30) || 'مؤسس التطبيق'; fdSave(founders().filter(f => f.sid !== u.sid).concat([{ sid: u.sid, name: u.name, t }])); ui.toast('تم التعيين ⭐'); };
+  SL.act.fdDel = el => fdSave(founders().filter(f => f.sid !== el.dataset.s));
+  (SL.xTabs = SL.xTabs || []).push(['founders', '⭐ المؤسسون', tFounders, isSuper]);
   (SL.xTabs = SL.xTabs || []).push(['certsign', '✍️ توقيعات الشهادات', tSign, isSuper]);
   const wrapTxt = (x, s, maxW) => { const w = s.split(' '), L = []; let cur = ''; w.forEach(t => { const n = cur ? cur + ' ' + t : t; if (x.measureText(n).width > maxW && cur) { L.push(cur); cur = t; } else cur = n; }); if (cur) L.push(cur); return L; };
   const repMsg = (s) => s.fajrPct >= 90 ? 'ما شاء الله! شهر عامر بالفجر والطاعة، ثبّتك الله وزادك من فضله 🌟' : s.fajrPct >= 60 ? 'بارك الله فيك! التزامك رائع، حاول تكمل الفجر كل يوم والشهر القادم يكون أجمل 💪' : s.fajrPct >= 30 ? 'بداية طيبة! خطوة بخطوة، حاول تزوّد أيام الفجر هذا الشهر بإذن الله 🌱' : 'كل رحلة تبدأ بخطوة. ابدأ بالفجر يوماً بعد يوم وستفرح بنفسك 🤍';
@@ -504,7 +523,7 @@
     a = PRESETS[p.av] || ['🙂', '#334155', '#0f172a']; const g = x.createLinearGradient(0, 0, S, S); g.addColorStop(0, a[1]); g.addColorStop(1, a[2]); x.fillStyle = g; x.fillRect(0, 0, S, S);
     x.font = `${S * .5}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(a[0], S / 2, S / 2 + S * .04); return c;
   };
-  SL._h = { showImg, T, fit, drawLogo, FONT, fonts, avatarCanvas, ymName, ymOf, prof, PF: () => PF, badgeInfo: byKey, rankInfo: i => RANKS[i] || RANKS[0] };
+  SL._h = { showImg, T, fit, drawLogo, FONT, fonts, avatarCanvas, ymName, ymOf, prof, PF: () => PF, badgeInfo: byKey, rankInfo: i => RANKS[i] || RANKS[0], myMonth, myData, signCfg, drawSign, wrapTxt, MONTHS, tops, rarCol: i => RAR[i] };
   SL.on('data', () => { if (!SL.me) return; startProfiles(); if (!boot) { boot = 1; setTimeout(async () => { await pullActs(); pushProfile(); autoTop10(); congrats(); }, 6000); } });
   setInterval(() => { if (SL.me) { startProfiles(); pushProfile(); autoTop10(); } }, 5 * 60000);
 })(window.SL);

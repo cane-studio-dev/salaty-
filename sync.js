@@ -94,9 +94,13 @@
     if (isStaff) {
       listen(db.collection('users'), s => { SL.cache.users = snapArr(s); });
       listen(db.collection('messages').where('to', '==', 'staff'), s => { SL.cache.staffMsgs = snapArr(s); });
+      listen(db.collection('qa').orderBy('ts', 'desc').limit(200), s => { SL.cache.qa = snapArr(s); });
       if (me.role === 'super') listen(db.collection('staff'), s => { SL.cache.staff = snapArr(s); });
     } else if (me.sid) {
       listen(db.collection('messages').where('to', 'in', [me.sid, 'all']), s => { SL.cache.msgs = snapArr(s); });
+      listen(db.collection('qa').where('sid', '==', me.sid), s => { SL.cache.qa = snapArr(s); });
+      listen(db.collection('qa').where('pub', '==', true), s => { SL.cache.qaPub = snapArr(s); });
+      listen(db.collection('learn').where('sid', '==', me.sid), s => { SL.cache.learn = snapArr(s); });
     }
   };
   SL.stopListening = stop;
