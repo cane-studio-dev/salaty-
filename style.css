@@ -573,3 +573,13 @@ nav.bottom button .dot{position:absolute;top:0;right:50%;margin-right:-22px;min-
 .fnd{display:inline-block;margin:3px 0;padding:2px 10px;border-radius:99px;font-size:11.5px;font-weight:800;color:#3b2a00;background:linear-gradient(110deg,#f3d98b 0%,#fff3c4 35%,#d8b45a 55%,#f3d98b 100%);background-size:220% 100%;box-shadow:0 0 0 1px #b8902f,0 2px 8px rgba(216,180,90,.45);animation:fndsh 3.2s linear infinite;white-space:nowrap}
 @keyframes fndsh{from{background-position:220% 0}to{background-position:-20% 0}}
 .pfhead .fnd{font-size:13px;padding:3px 14px}
+/* غرفة الشغل (مكتب ثلاثي الأبعاد) */
+.ofcv{position:relative;border-radius:18px;overflow:hidden;background:#0b1220;border:2px solid #263041;margin:10px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ofcv .cam{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;gap:8px;padding:7px 12px;font:700 11px/1 monospace;color:#9fe8b4;background:linear-gradient(rgba(0,0,0,.65),transparent);direction:ltr;pointer-events:none}
+.ofcv .rec{color:#ff4d4d;animation:ofrec 1.2s steps(2) infinite}@keyframes ofrec{50%{opacity:0}}
+.ofcv .cvw{overflow-x:auto;-webkit-overflow-scrolling:touch}.ofcv canvas{display:block;width:100%;height:auto;cursor:pointer}
+.ofcv.zm canvas{width:170%}
+.ofcv:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.45));z-index:2}
+.ofcv .zbtn{position:absolute;bottom:8px;inset-inline-start:8px;z-index:4;border:0;border-radius:50%;width:36px;height:36px;font-size:17px;background:rgba(0,0,0,.55);color:#fff;cursor:pointer}
+.lg{display:flex;justify-content:space-between;gap:8px;padding:6px 2px;border-bottom:1px dashed var(--border);font-size:13px}.lg em{color:var(--muted);font-style:normal;font-size:11px;white-space:nowrap}
+.rpc{border:1px solid var(--border);border-radius:12px;padding:6px 10px;margin-bottom:6px;font-size:13.5px}.rpc summary{cursor:pointer}.rpc em{color:var(--muted);font-style:normal;font-size:11px;margin-inline-start:6px}
