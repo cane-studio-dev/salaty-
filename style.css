@@ -648,3 +648,4 @@ body.lkf .card{box-shadow:none;border-color:transparent;background:transparent}
 [data-theme=glass] header.top{background:rgba(20,27,63,.85);border-bottom:2px solid var(--accent)}
 [data-theme=glass] .card:not(.lkcard)::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--lx) var(--ly),rgba(255,255,255,.2),transparent 45%)}
 [data-theme=glass] .card:not(.lkcard){position:relative}
+#svT,[id^=svq]{padding:11px 12px;border:1.5px solid var(--border);border-radius:12px;background:var(--card2);color:var(--text);font:inherit}
