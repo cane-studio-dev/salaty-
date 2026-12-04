@@ -95,6 +95,8 @@
       listen(db.collection('users'), s => { SL.cache.users = snapArr(s); });
       listen(db.collection('messages').where('to', '==', 'staff'), s => { SL.cache.staffMsgs = snapArr(s); });
       listen(db.collection('qa').orderBy('ts', 'desc').limit(200), s => { SL.cache.qa = snapArr(s); });
+      listen(db.collection('sponsors'), s => { SL.cache.sponsors = snapArr(s); });
+      listen(db.collection('spons_stat').limit(3000), s => { SL.cache.spStat = snapArr(s); });
       listen(db.collection('surveys').orderBy('ts', 'desc').limit(30), s => { SL.cache.surveys = snapArr(s); });
       listen(db.collection('survey_r').orderBy('ts', 'desc').limit(1500), s => { SL.cache.svAll = snapArr(s); });
       if (me.role === 'super') listen(db.collection('staff'), s => { SL.cache.staff = snapArr(s); });
@@ -102,6 +104,7 @@
       listen(db.collection('messages').where('to', 'in', [me.sid, 'all']), s => { SL.cache.msgs = snapArr(s); });
       listen(db.collection('qa').where('sid', '==', me.sid), s => { SL.cache.qa = snapArr(s); });
       listen(db.collection('qa').where('pub', '==', true), s => { SL.cache.qaPub = snapArr(s); });
+      listen(db.collection('sponsors'), s => { SL.cache.sponsors = snapArr(s); });
       listen(db.collection('surveys').where('on', '==', true), s => { SL.cache.surveys = snapArr(s); });
       listen(db.collection('survey_r').where('sid', '==', me.sid), s => { SL.cache.svMine = snapArr(s); });
       listen(db.collection('learn').where('sid', '==', me.sid), s => { SL.cache.learn = snapArr(s); });
