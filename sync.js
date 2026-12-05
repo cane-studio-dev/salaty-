@@ -85,7 +85,7 @@
     const today = SL.dkey();
     listen(db.collection('settings').doc('app'), s => { SL.cache.settings = s.exists ? s.data() : {}; });
     listen(db.collection('announcements').orderBy('ts', 'desc').limit(30), s => { SL.cache.ann = snapArr(s); });
-    listen(db.collection('wird').orderBy('date', 'desc').limit(5), s => { SL.cache.wird = snapArr(s); });
+    listen(db.collection('wird').orderBy('date', 'desc').limit(5), s => { SL.cache.wird = snapArr(s); if (SL.autoWird) SL.autoWird(); });
     listen(db.collection('days').where('date', '>=', SL.rangeFrom()), s => { SL.cache.daysAll = snapMap(s); SL._daysLoaded = true; setTimeout(() => SL.reconcile && SL.reconcile(), 1500); });
     listen(db.collection('acts').where('date', '>=', SL.rangeFrom()), s => { SL.cache.actsAll = snapMap(s); });
     listen(db.collection('wirdDone').where('date', '>=', SL.rangeFrom()), s => { SL.cache.wirdAll = snapMap(s); SL._wirdLoaded = true; SL.cache.wirdDone = snapArr(s).filter(d => d.date === SL.dkey()); });
