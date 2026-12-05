@@ -91,6 +91,9 @@
     listen(db.collection('wirdDone').where('date', '>=', SL.rangeFrom()), s => { SL.cache.wirdAll = snapMap(s); SL._wirdLoaded = true; SL.cache.wirdDone = snapArr(s).filter(d => d.date === SL.dkey()); });
     listen(db.collection('dhikr').orderBy('ts', 'desc').limit(100), s => { SL.cache.dhikr = snapArr(s); });
     try { unsubs.push(db.collection('events').orderBy('ts', 'desc').limit(80).onSnapshot(s => { SL.cache.events = snapArr(s); saveCache(); notify(); }, e => console.warn('events', e.code))); } catch (e) { }
+    listen(db.collection('moments').orderBy('ts', 'desc').limit(25), s => { SL.cache.moments = snapArr(s); });
+    listen(db.collection('moment_c').orderBy('ts', 'desc').limit(400), s => { SL.cache.mcom = snapArr(s); });
+    listen(db.collection('moment_l').limit(3000), s => { SL.cache.mlk = snapArr(s); });
     if (isStaff) {
       listen(db.collection('users'), s => { SL.cache.users = snapArr(s); });
       listen(db.collection('messages').where('to', '==', 'staff'), s => { SL.cache.staffMsgs = snapArr(s); });
@@ -108,6 +111,7 @@
       listen(db.collection('surveys').where('on', '==', true), s => { SL.cache.surveys = snapArr(s); });
       listen(db.collection('survey_r').where('sid', '==', me.sid), s => { SL.cache.svMine = snapArr(s); });
       listen(db.collection('learn').where('sid', '==', me.sid), s => { SL.cache.learn = snapArr(s); });
+      if (me.phone) listen(db.collection('users').doc(me.phone), s => { const u = s.data(); SL.cache.myMod = u ? (u.mod || null) : null; SL.save('myMod', SL.cache.myMod); });
     }
   };
   SL.stopListening = stop;

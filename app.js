@@ -85,7 +85,7 @@
   };
   const shell = () => {
     const staff = isStaff(), nav = staff ? NAV_STAFF : NAV_STUDENT;
-    if (!nav.some(n => n[0] === SL.tab) && SL.tab !== 'messages' && !(['videos', 'achv', 'world', 'kit'].includes(SL.tab) && !staff)) SL.tab = nav[0][0];
+    if (!nav.some(n => n[0] === SL.tab) && SL.tab !== 'messages' && !(['videos', 'achv', 'world', 'kit'].includes(SL.tab) && !staff) && SL.tab !== 'moments') SL.tab = nav[0][0];
     const un = unreadCount();
     root.innerHTML = `
       ${SL.demo ? '<div class="preview-bar"><span>👁️ وضع المعاينة — هكذا يرى الطالب التطبيق</span><button class="btn sm sec" data-act="exitPreview">خروج</button></div>' : ''}

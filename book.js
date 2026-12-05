@@ -141,9 +141,9 @@
 
   /* ---------- PDF ---------- */
   const jpeg = c => new Promise((res, rej) => c.toBlob(b => b ? b.arrayBuffer().then(a => res(new Uint8Array(a))) : rej(new Error('jpeg')), 'image/jpeg', .9));
-  const mkPdf = (imgs) => {
+  const mkPdf = (imgs, pw) => {
     const enc = new TextEncoder(), parts = [], offs = []; let len = 0; const push = u => { parts.push(u); len += u.length; }, str = s => push(enc.encode(s));
-    const PW = 420, PH = Math.round(PW * HT / W), n = imgs.length; str('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    const PW = pw || 420, PH = Math.round(PW * HT / W), n = imgs.length; str('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
     const begin = i => { offs[i] = len; str(`${i} 0 obj\n`); };
     begin(1); str('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
     begin(2); str(`<< /Type /Pages /Count ${n} /Kids [${imgs.map((_, i) => `${5 + i * 3} 0 R`).join(' ')}] >>\nendobj\n`);

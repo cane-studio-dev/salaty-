@@ -523,7 +523,7 @@
     a = PRESETS[p.av] || ['🙂', '#334155', '#0f172a']; const g = x.createLinearGradient(0, 0, S, S); g.addColorStop(0, a[1]); g.addColorStop(1, a[2]); x.fillStyle = g; x.fillRect(0, 0, S, S);
     x.font = `${S * .5}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(a[0], S / 2, S / 2 + S * .04); return c;
   };
-  SL._h = { showImg, T, fit, drawLogo, FONT, fonts, avatarCanvas, ymName, ymOf, prof, PF: () => PF, badgeInfo: byKey, rankInfo: i => RANKS[i] || RANKS[0], myMonth, myData, signCfg, drawSign, wrapTxt, MONTHS, tops, rarCol: i => RAR[i] };
+  SL._h = { showImg, T, fit, drawLogo, FONT, fonts, avatarCanvas, ymName, ymOf, prof, PF: () => PF, badgeInfo: byKey, rankInfo: i => RANKS[i] || RANKS[0], myMonth, myData, signCfg, drawSign, wrapTxt, MONTHS, tops, rarCol: i => RAR[i], monthData, ORD };
   SL.on('data', () => { if (!SL.me) return; startProfiles(); if (!boot) { boot = 1; setTimeout(async () => { await pullActs(); pushProfile(); autoTop10(); congrats(); }, 6000); } });
   setInterval(() => { if (SL.me) { startProfiles(); pushProfile(); autoTop10(); } }, 5 * 60000);
 })(window.SL);

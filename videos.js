@@ -58,7 +58,7 @@
   };
   SL.act.vidPP = () => { if (!Y) return; if (Y.st === 1 || Y.st === 3) ytCmd('pauseVideo'); else { if (Y.st === 0) ytCmd('seekTo', [0, true]); ytCmd('playVideo'); } };
   SL.act.vidMute = el => { if (!Y) return; Y.muted = !Y.muted; ytCmd(Y.muted ? 'mute' : 'unMute'); el.textContent = Y.muted ? '🔇' : '🔊'; };
-  const watched = id => !!(SL.actGet()['v_' + id] || {}).done;
+  const watched = id => { const k = 'v_' + id, ok = z => !!(z && z[k] && z[k].done); if (ok(SL.actGet())) return true; try { if (Object.values(SL.load('acts', {})).some(ok)) return true; if (SL.me && Object.values(SL.cache.actsAll || {}).some(d => d && d.sid === SL.me.sid && ok(d.z))) return true; } catch (e) { } return false; };
   const row = v => `<div class="prow ${watched(v.id) ? 'done' : ''}" data-act="vidOpen" data-id="${E(v.id)}" style="cursor:pointer;align-items:center">${thumb(v) ? `<div class="vth">${thumb(v)}</div>` : `<div class="ic">${kindIcon(v)}</div>`}<div class="grow"><div class="nm" style="font-size:15.5px;line-height:1.5">${E(v.title)}</div><div class="tm">${E(v.cat || '')}${v.desc ? ' · ' + E(v.desc.slice(0, 50)) : ''}</div></div><span class="badge ${watched(v.id) ? 'ok' : 'acc'}">${watched(v.id) ? '✓ شاهدته' : 'شاهد'}</span></div>`;
 
   SL.pages.videos = () => {
