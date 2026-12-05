@@ -102,10 +102,18 @@
       </div>`;
     render();
   };
+  let lastHtml = '', lastTab = '';
   function render(noAnim) {
     const p = $('#page'); if (!p) return;
     const fn = SL.pages[SL.tab] || SL.pages.home;
-    p.innerHTML = fn(); if (noAnim !== true) { p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; }
+    let html; try { html = fn(); } catch (err) { console.error('render', err); html = '<div class="card center">تعذّر عرض الصفحة — اسحب للتحديث</div>'; }
+    const sameTab = lastTab === SL.tab;
+    // لا نعيد الرسم إذا لم يتغيّر شيء (يمنع الوميض والقفز)
+    if (noAnim === true && sameTab && html === lastHtml) return;
+    const y = window.scrollY; // نحفظ مكان التمرير
+    p.innerHTML = html; lastHtml = html; lastTab = SL.tab;
+    if (noAnim !== true) { p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; }
+    else if (sameTab) window.scrollTo(0, y);
     $$('nav.bottom button').forEach(b => b.classList.toggle('on', b.dataset.t === SL.tab));
     if (SL.afterRender) SL.afterRender(SL.tab);
   }
@@ -629,6 +637,15 @@
     const f = SL.act[a.dataset.act]; if (f) { SL.sound.unlock(); f(a, e); }
   });
 
+  /* ---------- ثبات الشاشة على الموبايل ---------- */
+  (function () {
+    let tt; const on = () => { SL._touching = true; clearTimeout(tt); tt = setTimeout(() => { SL._touching = false; }, 700); };
+    ['touchstart', 'touchmove', 'wheel', 'scroll'].forEach(ev => window.addEventListener(ev, on, { passive: true }));
+    const setVH = () => { const h = (window.visualViewport ? window.visualViewport.height : window.innerHeight) * 0.01; document.documentElement.style.setProperty('--vh', h + 'px'); };
+    setVH(); window.addEventListener('resize', setVH); window.addEventListener('orientationchange', setVH);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', setVH);
+  })();
+
   /* ---------- مؤقت الثانية: عدّادات + إعادة رسم عند تغيّر الحالة ---------- */
   let sig = '';
   setInterval(() => {
@@ -643,7 +660,7 @@
   SL.on('status', () => { const c = $('#chip'); if (c) c.innerHTML = syncChip(); if (SL.tab === 'settings' && !$('#overlay.on')) render(); });
   SL.on('data', () => {
     notifyMsgs(); paintBadges();
-    if ($('#overlay.on')) return; const ae = document.activeElement;
+    if ($('#overlay.on') || SL._touching) return; const ae = document.activeElement;
     if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && $('#page') && $('#page').contains(ae)) return;
     if (SL.me && $('#page') && ['home', 'honor', 'wird', 'messages', 'admin'].includes(SL.tab)) { if (SL.tab === 'admin' && SL.adminBusy) return; render(true); }
   });

@@ -1,7 +1,7 @@
 /* صلاتي — Service Worker: يخزّن التطبيق كاملاً ليعمل بدون إنترنت */
-const VER = 'salaty-v1.24.0';
+const VER = 'salaty-v1.25.0';
 const ASSETS = [
-  './', './index.html', './manifest.webmanifest', './style.css',
+  './', './index.html', './manifest.webmanifest', './style.css', './mobile-fix.css', './autowird.js',
   './config.js', './duas.js', './core.js', './sync.js', './app.js', './admin.js', './mushaf.js', './extras.js', './amal.js', './videos.js', './support.js', './honors.js', './sahaba.js', './world.js', './kit.js', './book.js', './office.js', './survey.js', './about.html', './sponsors.js', './tools.js', './moments.js', './ban.js', './looks.js', './aref-ruqaa-arabic-700-normal.woff2', './adhkar2.js', './firebase-storage-compat.js', './quran.js', './boot.js',
   './firebase-app-compat.js', './firebase-auth-compat.js', './firebase-firestore-compat.js',
   './tajawal-arabic-400-normal.woff2', './tajawal-arabic-500-normal.woff2', './tajawal-arabic-700-normal.woff2',

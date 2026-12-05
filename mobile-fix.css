@@ -1,0 +1,38 @@
+/* صلاتي — طبقة إصلاح شاشة الموبايل (تُحمَّل بعد style.css) */
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: hidden; scroll-behavior: auto; }
+body { margin: 0; min-height: 100vh; min-height: calc(var(--vh, 1vh) * 100); max-width: 100vw; overflow-x: hidden; overscroll-behavior-y: none; touch-action: manipulation; }
+img, svg, video, canvas { max-width: 100%; height: auto; }
+table { display: block; max-width: 100%; overflow-x: auto; }
+pre, code { white-space: pre-wrap; word-break: break-word; }
+input, select, textarea, button { font: inherit; max-width: 100%; }
+input, select, textarea { font-size: 16px; } /* يمنع تكبير الصفحة تلقائياً في iPhone */
+button { touch-action: manipulation; }
+
+#app { width: 100%; max-width: 640px; margin-inline: auto; overflow-x: hidden; }
+#page { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); min-width: 0; }
+#page > * { max-width: 100%; }
+.card, .msg, .prow, .sheet { overflow-wrap: anywhere; word-break: break-word; }
+
+header.top { position: sticky; top: 0; z-index: 30; padding-top: env(safe-area-inset-top, 0px); gap: 6px; flex-wrap: nowrap; min-width: 0; }
+header.top .brand { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+header.top .chip { white-space: nowrap; font-size: 11px; }
+
+nav.bottom { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; width: 100%; padding-bottom: env(safe-area-inset-bottom, 0px); transform: translateZ(0); }
+nav.bottom .row { display: flex; width: 100%; max-width: 640px; margin-inline: auto; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+nav.bottom .row::-webkit-scrollbar { display: none; }
+nav.bottom .row button { flex: 1 0 auto; min-width: 54px; padding: 6px 4px; font-size: 11px; line-height: 1.25; }
+nav.bottom .row button .i { display: block; font-size: 20px; }
+
+#overlay { position: fixed; inset: 0; z-index: 100; overscroll-behavior: contain; }
+#overlay .sheet { max-height: calc(var(--vh, 1vh) * 90); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); max-width: 92vw; z-index: 120; }
+#splash { position: fixed; inset: 0; z-index: 200; height: calc(var(--vh, 1vh) * 100); }
+
+.row { min-width: 0; }
+.btn { min-height: 44px; }
+
+/* منع الوميض عند التمرير/إعادة الرسم */
+#page { contain: layout style; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+@media (max-width: 380px) { nav.bottom .row button { min-width: 48px; font-size: 10px; } header.top .brand span { font-size: 15px; } }

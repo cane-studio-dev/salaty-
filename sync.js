@@ -8,7 +8,7 @@
   SL.cloud = { enabled: cloudOn, online: navigator.onLine, pending: 0, lastSync: SL.load('lastSync', 0), error: null };
   SL.cache = Object.assign({ settings: {}, ann: [], wird: [], msgs: [], daysAll: {}, users: [], wirdDone: [], staff: [], staffMsgs: [], actsAll: {}, wirdAll: {}, dhikr: [] }, SL.load('cache', {}));
   const saveCache = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => SL.save('cache', SL.cache), 400); }; })();
-  const notify = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => SL.emit('data'), 120); }; })();
+  const notify = (() => { let t, last = 0; return () => { clearTimeout(t); const wait = Math.max(400, 1200 - (Date.now() - last)); t = setTimeout(() => { last = Date.now(); SL.emit('data'); }, wait); }; })();
   const status = () => { SL.cloud.pending = outbox().length; SL.emit('status'); };
 
   /* ---------- الطابور ---------- */
