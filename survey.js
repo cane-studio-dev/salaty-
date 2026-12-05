@@ -57,13 +57,20 @@
   SL.act.svView = el => { view = view === el.dataset.id ? null : el.dataset.id; SL.render(true); };
   SL.act.svStop = el => { const s = svAll().find(x => x.id === el.dataset.id); if (!s) return; const on = !s.on; SL.queue('surveys', s.id, { on }, { merge: true }); s.on = on; SL.render(true); };
   SL.act.svRm = el => { if (!confirm('حذف الاستبيان نهائيًا؟')) return; SL.queueDelete('surveys', el.dataset.id); SL.cache.surveys = (SL.cache.surveys || []).filter(x => x.id !== el.dataset.id); view = null; SL.render(true); };
+  let who = {};
+  SL.act.svWho = el => { who[el.dataset.id] = !who[el.dataset.id]; SL.render(true); };
+  const fmt = (q, v) => q.type === 'choice' ? (q.o[v] != null ? q.o[v] : '—') : q.type === 'stars' ? '⭐'.repeat(v || 0) + ` (${N(v || 0)}/٥)` : (v || '—');
+  const whoList = s => {
+    const R = (SL.cache.svAll || []).filter(r => r.sv === s.id).sort((a, b) => b.ts - a.ts), done = new Set(R.map(r => r.sid)), miss = (SL.cache.users || []).filter(u => u.role === 'student' && !done.has(u.sid));
+    return `<div style="margin-top:8px"><b class="small">👥 اللي جاوبوا (${N(R.length)})</b>${R.map(r => `<div class="card" style="padding:9px;margin-top:6px"><div class="small"><b>${E(r.name || 'طالب')}</b> <span class="muted">${E(new Date(r.ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }))}</span></div>${s.qs.map((q, i) => `<div class="small" style="margin-top:3px"><span class="muted">${N(i + 1)}. ${E(q.t)}</span><br>${E(String(fmt(q, (r.a || [])[i])))}</div>`).join('')}</div>`).join('') || '<div class="small muted">لا أحد بعد.</div>'}<b class="small" style="display:block;margin-top:10px">⏳ لم يجاوبوا بعد (${N(miss.length)})</b><div class="small muted" style="line-height:1.9">${miss.map(u => E(u.name)).join('، ') || '—'}</div></div>`;
+  };
   const results = s => {
     const R = (SL.cache.svAll || []).filter(r => r.sv === s.id), stu = (SL.cache.users || []).filter(u => u.role === 'student').length;
-    return `<div class="small muted" style="margin:6px 0">أجاب <b>${N(R.length)}</b>${stu ? ` من ${N(stu)} طالب` : ''}</div>` + s.qs.map((q, i) => {
+    return `<div class="row" style="gap:8px;margin:6px 0;align-items:center"><span class="small muted">أجاب <b>${N(R.length)}</b>${stu ? ` من ${N(stu)} طالب` : ''}</span><button class="btn sm sec" data-act="svWho" data-id="${s.id}">${who[s.id] ? 'إخفاء الأسماء' : '👥 مين جاوب وكتب إيه'}</button></div>${who[s.id] ? whoList(s) : ''}` + s.qs.map((q, i) => {
       const A = R.map(r => (r.a || [])[i]);
       if (q.type === 'choice') return `<div class="card" style="padding:10px"><b>${N(i + 1)}. ${E(q.t)}</b>${q.o.map((o, j) => { const c = A.filter(x => x === j).length, p = R.length ? Math.round(c / R.length * 100) : 0; return `<div class="small" style="margin-top:6px">${E(o)} — <b>${N(c)}</b> (${N(p)}٪)<div class="lkp"><i style="width:${p}%"></i></div></div>`; }).join('')}</div>`;
       if (q.type === 'stars') { const v = A.filter(x => x > 0), avg = v.length ? (v.reduce((a, b) => a + b, 0) / v.length) : 0; return `<div class="card" style="padding:10px"><b>${N(i + 1)}. ${E(q.t)}</b><div style="font-size:26px;font-weight:900;color:var(--accent)">${N(avg.toFixed(1))} / ٥ ⭐</div><div class="small muted">${N(v.length)} تقييم</div></div>`; }
-      const T = A.filter(x => x); return `<div class="card" style="padding:10px"><b>${N(i + 1)}. ${E(q.t)}</b>${T.length ? T.map(t => `<div class="msg" style="margin-top:6px">${E(t)}</div>`).join('') : '<div class="small muted">لا توجد إجابات كتابية.</div>'}</div>`; }).join('');
+      const T = R.filter(r => (r.a || [])[i]); return `<div class="card" style="padding:10px"><b>${N(i + 1)}. ${E(q.t)}</b>${T.length ? T.map(r => `<div class="msg" style="margin-top:6px"><b class="small">${E(r.name || 'طالب')}:</b> ${E(r.a[i])}</div>`).join('') : '<div class="small muted">لا توجد إجابات كتابية.</div>'}</div>`; }).join('');
   };
   const tSurvey = () => {
     const L = svAll();
