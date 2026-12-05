@@ -19,9 +19,9 @@ header.top .brand { min-width: 0; overflow: hidden; white-space: nowrap; text-ov
 header.top .chip { white-space: nowrap; font-size: 11px; }
 
 nav.bottom { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; width: 100%; padding-bottom: env(safe-area-inset-bottom, 0px); transform: translateZ(0); }
-nav.bottom .row { display: flex; width: 100%; max-width: 640px; margin-inline: auto; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+nav.bottom .row { display: flex; width: 100%; max-width: 640px; margin-inline: auto; overflow: hidden; }
 nav.bottom .row::-webkit-scrollbar { display: none; }
-nav.bottom .row button { flex: 1 0 auto; min-width: 54px; padding: 6px 4px; font-size: 11px; line-height: 1.25; }
+nav.bottom .row button { flex: 1 1 0; min-width: 0; padding: 6px 2px; font-size: 10px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 nav.bottom .row button .i { display: block; font-size: 20px; }
 
 #overlay { position: fixed; inset: 0; z-index: 100; overscroll-behavior: contain; }
@@ -35,4 +35,4 @@ nav.bottom .row button .i { display: block; font-size: 20px; }
 /* منع الوميض عند التمرير/إعادة الرسم */
 #page { contain: layout style; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
-@media (max-width: 380px) { nav.bottom .row button { min-width: 48px; font-size: 10px; } header.top .brand span { font-size: 15px; } }
+@media (max-width: 380px) { nav.bottom .row button { font-size: 9px; } header.top .brand span { font-size: 15px; } }

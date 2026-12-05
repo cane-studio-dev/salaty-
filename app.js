@@ -94,6 +94,7 @@
           <span id="chip">${syncChip()}</span>
           ${!SL.isStandalone() ? '<button class="iconbtn" data-act="install" title="تثبيت التطبيق">⬇️</button>' : ''}
           <button class="iconbtn" data-act="themeNext" title="تبديل المظهر">🎨</button>
+          <button class="iconbtn" data-act="tab" data-t="settings" title="الإعدادات">⚙️</button>
           ${staff ? '' : `<button class="iconbtn" data-act="tab" data-t="messages" title="الرسائل">💬${un ? `<span class="dot">${N(un)}</span>` : ''}</button>`}
         </header>${SL.tickerHtml ? SL.tickerHtml() : ''}
         <main id="page"></main>
