@@ -649,3 +649,42 @@ body.lkf .card{box-shadow:none;border-color:transparent;background:transparent}
 [data-theme=glass] .card:not(.lkcard)::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--lx) var(--ly),rgba(255,255,255,.2),transparent 45%)}
 [data-theme=glass] .card:not(.lkcard){position:relative}
 #svT,[id^=svq]{padding:11px 12px;border:1.5px solid var(--border);border-radius:12px;background:var(--card2);color:var(--text);font:inherit}
+
+/* ===== إصلاح الشاشات الضيقة + إحساس التطبيق ===== */
+html,body{max-width:100%;overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+html{overscroll-behavior-y:none}
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable],.duaitem,.msg,.qtext,.sel{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img{-webkit-user-drag:none;user-select:none}
+#root,#app,#page{max-width:100%;min-width:0}
+#page>*{min-width:0;max-width:100%}
+header.top>*{min-width:0}
+header.top .brand{overflow:hidden;white-space:nowrap}
+header.top .brand span{overflow:hidden;text-overflow:ellipsis}
+.num,.tm.num,.ct b,.badge{unicode-bidi:isolate}
+.num{display:inline-block;direction:ltr}
+.prow .grow,.dh .tx{min-width:0;overflow-wrap:anywhere}
+.prow .go{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.card .row{flex-wrap:wrap}
+.card .row>.grow{min-width:0}
+/* لوحة الرمز السري */
+#lock{overflow-y:auto;overflow-x:hidden;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.pad{grid-template-columns:repeat(3,minmax(0,76px));justify-content:center;width:min(100%,300px);gap:clamp(8px,2.6vw,14px)}
+.pad button{width:100%;height:auto;aspect-ratio:1/1;max-height:76px;font-size:clamp(20px,6.5vw,28px);padding:0;min-width:0}
+.pad button[data-k=x]{font-size:clamp(15px,4.6vw,20px)}
+@media (max-height:640px){#lock{gap:10px;justify-content:flex-start}#lock img{width:60px;height:60px}.pad button{max-height:60px}}
+/* الشاشات الضيقة */
+@media (max-width:380px){
+  header.top{padding-left:8px;padding-right:8px;gap:6px}
+  header.top .brand{font-size:17px;gap:6px}
+  header.top .brand img{width:30px;height:30px}
+  header.top .chip{padding:5px 8px;font-size:11px;white-space:nowrap;max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+  header.top .iconbtn{width:36px;height:36px;font-size:16px;flex:none}
+  nav.bottom button{font-size:10px;min-width:0;padding:6px 0}
+  nav.bottom button .i{font-size:19px}
+  [data-theme=light] nav.bottom{left:6px;right:6px;padding:5px 4px}
+  .prow{gap:8px;padding:11px 10px}.prow .ic{width:40px;height:40px;font-size:20px}
+  .dh{gap:8px;padding:12px 10px}
+}
+@media (max-width:340px){header.top .brand span{display:none}header.top .chip{max-width:30vw}}
