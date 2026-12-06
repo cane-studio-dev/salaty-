@@ -40,7 +40,8 @@
     SL.start();
     if (SL.me) { SL.startListening(); SL.pullMine(); verifyAccount(); }
     const lockShown = !!$('#lock');
-    setTimeout(() => { const s = $('#splash'); if (s) { s.classList.add('out'); setTimeout(() => s.remove(), 800); } if (!$('#lock')) setTimeout(SL.showSalawat, 500); }, 1700);
+    setTimeout(() => { const s = $('#splash'); if (s) { s.classList.add('out'); setTimeout(() => s.remove(), 800); } if (!$('#lock')) setTimeout(SL.showSalawat, 500); }, 4300);
+    const sp = $('#splash'); if (sp) sp.addEventListener('click', () => { sp.classList.add('out'); setTimeout(() => sp.remove(), 800); });
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').then(reg => {
         reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) SL.ui.toast('تم تحديث التطبيق — أعد فتحه للاستفادة من الجديد ✨', 5000); }); });

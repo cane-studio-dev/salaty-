@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="صلاتي">
 <meta name="description" content="صلاتي — متابعة الصلاة والأذكار والورد اليومي">
 <title>صلاتي</title>
+<link rel="preload" href="amiri-quran-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -19,8 +20,11 @@
 
 <div id="splash">
   <div class="glow"></div>
+  <svg class="spStar" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#f6e3a1" stroke-width="1.2"><rect x="40" y="40" width="120" height="120"/><rect x="40" y="40" width="120" height="120" transform="rotate(45 100 100)"/><circle cx="100" cy="100" r="62"/><circle cx="100" cy="100" r="86" stroke-dasharray="2 6"/></g></svg>
+  <div class="spSp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <img src="logo.svg" alt="صلاتي">
   <h1>صلاتي</h1>
+  <div class="spAs"><span class="spTx">أشبال الفجر</span><i class="spPen"></i></div>
   <p>رفيقك في الصلاة والأذكار والورد</p>
 </div>
 
@@ -58,6 +62,8 @@
 <script src="moments.js"></script>
 <script src="ban.js"></script>
 <script src="looks.js"></script>
+<script src="appfeel.js"></script>
+<script src="maint.js"></script>
 <script src="boot.js"></script>
 </body>
 </html>
