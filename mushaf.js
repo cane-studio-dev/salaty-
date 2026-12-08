@@ -42,7 +42,9 @@
 
   /* ---------- التلاوة الصوتية (آية بآية — تحتاج إنترنت) ---------- */
   const RECITERS = [['Alafasy_128kbps', 'مشاري العفاسي'], ['Abdul_Basit_Murattal_192kbps', 'عبد الباسط عبد الصمد (مرتل)'], ['Husary_128kbps', 'محمود خليل الحصري'], ['Minshawy_Murattal_128kbps', 'محمد صديق المنشاوي (مرتل)'], ['Abdurrahmaan_As-Sudais_192kbps', 'عبد الرحمن السديس'], ['Saood_ash-Shuraym_128kbps', 'سعود الشريم'], ['Maher_AlMuAyqali_128kbps', 'ماهر المعيقلي'], ['Ghamadi_40kbps', 'سعد الغامدي'], ['Hudhaify_128kbps', 'علي الحذيفي'], ['Abu_Bakr_Ash-Shaatree_128kbps', 'أبو بكر الشاطري'], ['Muhammad_Ayyoub_128kbps', 'محمد أيوب']];
+  Q.RECITERS = RECITERS;
   const rec = () => { const r = SL.load('mrec', RECITERS[0][0]); return RECITERS.some(x => x[0] === r) ? r : RECITERS[0][0]; };
+  Q.rec = () => rec();
   const p3 = n => String(n).padStart(3, '0');
   let au = null, playA = 0;
   const markPlay = () => { $$('.ay.play').forEach(x => x.classList.remove('play')); const t = $(`.ay[data-a="${playA}"]`); if (t) { t.classList.add('play'); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };

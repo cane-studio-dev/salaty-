@@ -69,7 +69,7 @@
   };
 
   /* ---------- الغلاف ---------- */
-  const NAV_STUDENT = [['home', '🏠', 'الرئيسية'], ['wird', '📖', 'الورد'], ['adhkar', '📿', 'الأذكار'], ['duas', '🤲', 'الأدعية'], ['honor', '🏆', 'الشرف'], ['achv', '👤', 'ملفي'], ['settings', '⚙️', 'الإعدادات']];
+  const NAV_STUDENT = [['home', '🏠', 'الرئيسية'], ['worship', '🕌', 'العبادة'], ['wird', '📖', 'الورد'], ['honor', '🏆', 'الشرف'], ['achv', '👤', 'ملفي'], ['settings', '⚙️', 'الإعدادات']];
   const NAV_STAFF = [['admin', '🛠️', 'الإدارة'], ['honor', '🏆', 'الشرف'], ['messages', '💬', 'الرسائل'], ['settings', '⚙️', 'الإعدادات']];
   const seenKey = () => isStaff() ? 'smsgSeen' : 'msgSeen';
   const unreadList = () => { const seen = SL.load(seenKey(), 0); return (isStaff() ? SL.cache.staffMsgs : SL.cache.msgs || []).filter(m => m.ts > seen); };
@@ -85,6 +85,7 @@
   };
   const shell = () => {
     const staff = isStaff(), nav = staff ? NAV_STAFF : NAV_STUDENT;
+    if (!staff && (SL.tab === 'adhkar' || SL.tab === 'duas')) { SL.wTab = SL.tab; SL.tab = 'worship'; }
     if (!nav.some(n => n[0] === SL.tab) && SL.tab !== 'messages' && !(['videos', 'achv', 'world', 'kit'].includes(SL.tab) && !staff) && SL.tab !== 'moments') SL.tab = nav[0][0];
     const un = unreadCount();
     root.innerHTML = `
@@ -94,7 +95,6 @@
           <span id="chip">${syncChip()}</span>
           ${!SL.isStandalone() ? '<button class="iconbtn" data-act="install" title="تثبيت التطبيق">⬇️</button>' : ''}
           <button class="iconbtn" data-act="themeNext" title="تبديل المظهر">🎨</button>
-          <button class="iconbtn" data-act="tab" data-t="settings" title="الإعدادات">⚙️</button>
           ${staff ? '' : `<button class="iconbtn" data-act="tab" data-t="messages" title="الرسائل">💬${un ? `<span class="dot">${N(un)}</span>` : ''}</button>`}
         </header>${SL.tickerHtml ? SL.tickerHtml() : ''}
         <main id="page"></main>
@@ -103,18 +103,10 @@
       </div>`;
     render();
   };
-  let lastHtml = '', lastTab = '';
   function render(noAnim) {
     const p = $('#page'); if (!p) return;
     const fn = SL.pages[SL.tab] || SL.pages.home;
-    let html; try { html = fn(); } catch (err) { console.error('render', err); html = '<div class="card center">تعذّر عرض الصفحة — اسحب للتحديث</div>'; }
-    const sameTab = lastTab === SL.tab;
-    // لا نعيد الرسم إذا لم يتغيّر شيء (يمنع الوميض والقفز)
-    if (noAnim === true && sameTab && html === lastHtml) return;
-    const y = window.scrollY; // نحفظ مكان التمرير
-    p.innerHTML = html; lastHtml = html; lastTab = SL.tab;
-    if (noAnim !== true) { p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; }
-    else if (sameTab) window.scrollTo(0, y);
+    p.innerHTML = fn(); if (noAnim !== true) { p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; }
     $$('nav.bottom button').forEach(b => b.classList.toggle('on', b.dataset.t === SL.tab));
     if (SL.afterRender) SL.afterRender(SL.tab);
   }
@@ -209,17 +201,16 @@
     const wird = (SL.cache.wird || []).find(w => w.date === SL.dkey()), wdone = getWD()[SL.dkey()];
     const loc = SL.location();
     return `
-      ${SL.aboutCard ? SL.aboutCard() : ''}<div class="card hero"><div class="big">${g} يا ${E(first)}، تقبّل الله طاعتك 🤍</div>
+      <div class="card hero"><div class="big">${g} يا ${E(first)}، تقبّل الله طاعتك 🤍</div>
         <div class="sub">${SL.fmtDate(new Date(now))} · ${E(loc.name)}</div>
         <div class="countdown"><div><div class="small" style="opacity:.85">الصلاة القادمة</div><div style="font-weight:700;font-size:20px">${next.icon} ${next.name}${next.tomorrow ? ' (غداً)' : ''} <span class="small num" style="opacity:.8">${SL.fmtTime(next.at)}</span></div></div><div class="t num" data-cd="until" data-at="${next.at}">${SL.fmtDur(next.at - now)}</div></div>
         ${soon ? `<div class="wudu">🚿 اقترب موعد صلاة ${next.name} — تجهّز بالوضوء وتوجّه إلى المسجد 🕌</div>` : open ? `<div class="wudu">✨ حان وقت ${open.name} — صلِّ ثم سجّلها (التسجيل متاح حتى ${SL.fmtTime(open.end)})</div>` : `<div class="wudu">⏳ ${next.name} بعد ${human(next.at - now)} — لا تنسَ أذكارك 🌿</div>`}
         <div class="sub">أتممت اليوم <b>${N(doneN)}</b> من ٥ صلوات</div></div>
-      ${installCard()}${heroCards(allDays(), true)}
+      ${SL.gamesHome ? SL.gamesHome() : ''}${installCard()}${heroCards(allDays(), true)}
       <div class="plist">${states.map(prayerRow).join('')}</div>
-      ${SL.worldHome ? SL.worldHome() : ''}${SL.kitHome ? SL.kitHome() : ''}${SL.extrasHome ? SL.extrasHome() : ''}${SL.honorsHome ? SL.honorsHome() : ''}${SL.amalHome ? SL.amalHome() : ''}${SL.videosHome ? SL.videosHome() : ''}${SL.mushafCard ? SL.mushafCard() : ''}${dhikrBoard()}${sduaCards()}${quranCard()}
-      <div class="card"><div class="row"><h3 class="grow">📖 ورد اليوم</h3>${wdone ? '<span class="badge ok">✓ أتممته</span>' : wird ? '<span class="badge acc">جديد</span>' : ''}</div>
-        ${wird ? `<div class="muted small" style="margin-bottom:8px">${E(wird.title || '')}</div><button class="btn block ${wdone ? 'sec' : ''}" data-act="tab" data-t="wird">${wdone ? 'عرض الورد' : 'اقرأ الورد وسجّل إتمامه'}</button>` : '<div class="empty" style="padding:6px">لم تنشر الإدارة ورد اليوم بعد.</div>'}</div>
+      ${SL.kitHome ? SL.kitHome() : ''}${SL.extrasHome ? SL.extrasHome() : ''}
       ${(SL.cache.ann || []).filter(a => a.kind !== 'honor' && a.show !== false).slice(0, 8).map(a => { const k = POST_KINDS[a.kind] || POST_KINDS.announce, hd = a.kind === 'hadith'; return `<div class="card post-${a.kind || 'announce'}"><div class="row"><h3 class="grow">${k[0]} ${E(a.title || k[1])}</h3><span class="badge">${k[1]}</span></div><div style="${hd ? "font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:2.1;text-align:center;padding:6px 4px" : 'line-height:1.9'};white-space:pre-wrap">${E(a.text)}</div>${a.src ? `<div class="small muted" style="margin-top:6px;text-align:center">${E(a.src)}</div>` : ''}${a.img ? `<img class="annimg" src="${a.img}" alt="" data-act="annZoom" data-i="${E(a.id)}">` : ''}<div class="small muted" style="margin-top:8px">${SL.fmtShort(SL.dkey(new Date(a.ts)))}</div></div>`; }).join('')}
+      ${SL.aboutCard ? SL.aboutCard() : ''}
       <div class="small muted center" style="padding:4px 12px;line-height:1.8">المواقيت محسوبة بطريقة الهيئة المصرية العامة للمساحة وهي تقريبية — يمكنك ضبط الدقائق من الإعدادات لتطابق مسجدك.<br>كل صلاة تُسجَّل بوقتها الحقيقي حتى لو كنت بدون إنترنت.</div>${SL.supportBtn ? SL.supportBtn() : ''}`;
   };
 
@@ -327,6 +318,7 @@
     const z = SL.actGet(), items = (SL.cache.dhikr || []).filter(x => x.kind === 'dua' && x.show !== false && x.text).slice(0, 3); if (!items.length) return '';
     return items.map(x => { const e = z['d_' + x.id] || {}, done = !!e.done; return `<div class="card" style="padding:14px"><div class="row" style="margin-bottom:6px"><h3 class="grow" style="margin:0">🤲 ${E(x.title || 'دعاء من الإدارة')}</h3>${done ? `<span class="badge ok">✓ ${SL.fmtTime(e.done)}</span>` : ''}</div><div class="duaitem" style="margin:0 0 10px">${E(x.text)}</div>${done ? '' : `<button class="btn" data-act="sduaRead" data-id="${E(x.id)}">قرأته ✓</button>`}</div>`; }).join('');
   };
+  SL._home = { dhikrBoard: (...a) => dhikrBoard(...a), quranCard: () => quranCard(), sduaCards: () => sduaCards() };
   SL.act.sduaRead = el => {
     const x = (SL.cache.dhikr || []).find(y => y.id === el.dataset.id); if (!x) return; const t = Date.now();
     SL.actSet('d_' + x.id, { n: 1, g: 1, ts: t, done: t, title: x.title || x.text.slice(0, 30) }); SL.markDua(x.text); SL.sound.play('wird'); ui.toast('تقبّل الله 🤍'); render(true);
@@ -638,15 +630,6 @@
     const f = SL.act[a.dataset.act]; if (f) { SL.sound.unlock(); f(a, e); }
   });
 
-  /* ---------- ثبات الشاشة على الموبايل ---------- */
-  (function () {
-    let tt; const on = () => { SL._touching = true; clearTimeout(tt); tt = setTimeout(() => { SL._touching = false; }, 700); };
-    ['touchstart', 'touchmove', 'wheel', 'scroll'].forEach(ev => window.addEventListener(ev, on, { passive: true }));
-    const setVH = () => { const h = (window.visualViewport ? window.visualViewport.height : window.innerHeight) * 0.01; document.documentElement.style.setProperty('--vh', h + 'px'); };
-    setVH(); window.addEventListener('resize', setVH); window.addEventListener('orientationchange', setVH);
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', setVH);
-  })();
-
   /* ---------- مؤقت الثانية: عدّادات + إعادة رسم عند تغيّر الحالة ---------- */
   let sig = '';
   setInterval(() => {
@@ -661,7 +644,7 @@
   SL.on('status', () => { const c = $('#chip'); if (c) c.innerHTML = syncChip(); if (SL.tab === 'settings' && !$('#overlay.on')) render(); });
   SL.on('data', () => {
     notifyMsgs(); paintBadges();
-    if ($('#overlay.on') || SL._touching) return; const ae = document.activeElement;
+    if ($('#overlay.on')) return; const ae = document.activeElement;
     if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && $('#page') && $('#page').contains(ae)) return;
     if (SL.me && $('#page') && ['home', 'honor', 'wird', 'messages', 'admin'].includes(SL.tab)) { if (SL.tab === 'admin' && SL.adminBusy) return; render(true); }
   });

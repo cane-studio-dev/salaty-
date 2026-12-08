@@ -75,7 +75,7 @@
     try {
       const b = document.body; if (!b || !SL.me) return;
       LK.forEach(l => b.classList.toggle('lk-' + l.id, l.id === 'glass' ? false : on(l.id)));
-      const focus = on('focus') && ['wird', 'adhkar', 'duas'].includes(SL.tab) && !SL._fx; b.classList.toggle('lkf', focus);
+      const focus = on('focus') && ['wird', 'adhkar', 'duas', 'worship'].includes(SL.tab) && !SL._fx; b.classList.toggle('lkf', focus);
       let fx = $('#lkFx'); if (focus && !fx) { fx = document.createElement('button'); fx.id = 'lkFx'; fx.dataset.act = 'lkFxExit'; fx.textContent = '✕ خروج من التركيز'; b.appendChild(fx); } else if (!focus && fx) fx.remove();
       ornSync(); iconsSync();
     } catch (e) { console.warn('looks', e); }

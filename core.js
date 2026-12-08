@@ -171,6 +171,7 @@ window.SL = window.SL || {};
     if (k === 'k') return e.ok ? 5 : 1;
     if (k === 'c') return e.done ? 10 : 0;
     if (k === 'v') return e.done ? 3 : 0;
+    if (k === 'g') return e.done ? Math.min(3, e.p || 1) : 0;
     if (k === 'y') return e.done ? (e.p || 2) : 0;
     return 0;
   };
@@ -179,8 +180,9 @@ window.SL = window.SL || {};
     const m = {}; SL.aggregate(days, from, to).forEach(s => { m[s.sid] = Object.assign({ dh: 0, ad: 0, du: 0, wd: 0, qr: 0 }, s); });
     const vSeen = {}; const mk = (sid, name) => m[sid] || (m[sid] = { sid, name, pts: 0, cnt: 0, mosque: 0, delaySum: 0, first: Infinity, dh: 0, ad: 0, du: 0, wd: 0, qr: 0 });
     for (const id in acts) {
-      const d = acts[id]; if (!d || !d.date || d.date < from || d.date > to) continue; const s = mk(d.sid, d.name);
-      for (const k in (d.z || {})) { const e = d.z[k]; if (k[0] === 'v') { const vk = d.sid + '|' + k; if (vSeen[vk]) continue; vSeen[vk] = 1; } s.pts += SL.actPts(k, e); if (k[0] === 't' && e.done) s.dh++; if (k[0] === 'a' && e.done) s.ad++; if (k[0] === 'u') s.du += e.n || 0; if (k === 'q') s.qr += e.n || 0; }
+      const d = acts[id]; if (!d || !d.date || d.date < from || d.date > to) continue; const s = mk(d.sid, d.name); let gp = 0;
+      for (const k in (d.z || {})) { const e = d.z[k]; if (k[0] === 'g' && k[1] === '_') { gp += SL.actPts('g', e); continue; } if (k[0] === 'v') { const vk = d.sid + '|' + k; if (vSeen[vk]) continue; vSeen[vk] = 1; } s.pts += SL.actPts(k, e); if (k[0] === 't' && e.done) s.dh++; if (k[0] === 'a' && e.done) s.ad++; if (k[0] === 'u') s.du += e.n || 0; if (k === 'q') s.qr += e.n || 0; }
+      s.pts += Math.min(15, gp);
     }
     for (const id in wirds) { const d = wirds[id]; if (!d || !d.date || d.date < from || d.date > to) continue; const s = mk(d.sid, d.name); s.wd++; s.pts += SL.WIRD_PTS; }
     (SL.cache.dhikr || []).forEach(x => { if (x.kind === 'adjust' && x.sid && x.date >= from && x.date <= to) mk(x.sid, x.name).pts += +x.pts || 0; });
