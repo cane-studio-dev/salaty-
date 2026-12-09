@@ -102,6 +102,7 @@
       listen(db.collection('spons_stat').limit(3000), s => { SL.cache.spStat = snapArr(s); });
       listen(db.collection('surveys').orderBy('ts', 'desc').limit(30), s => { SL.cache.surveys = snapArr(s); });
       listen(db.collection('survey_r').orderBy('ts', 'desc').limit(1500), s => { SL.cache.svAll = snapArr(s); });
+      listen(db.collection('parents'), s => { SL.cache.parents = snapArr(s); });
       listen(db.collection('prayer_req').orderBy('ts', 'desc').limit(300), s => { SL.cache.pfAll = snapArr(s); });
       if (me.role === 'super') listen(db.collection('staff'), s => { SL.cache.staff = snapArr(s); });
     } else if (me.sid) {

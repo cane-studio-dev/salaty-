@@ -47,7 +47,7 @@
   /* ---- الإدارة: مراجعة الطلبات ---- */
   const tReq = () => {
     const all = (SL.cache.pfAll || []).slice().sort((a, b) => b.ts - a.ts), pend = all.filter(r => r.status === 'pending'), done = all.filter(r => r.status !== 'pending').slice(0, 30);
-    const row = (r, act) => `<div class="msg"><div class="meta"><b>${E(r.name)}</b> · ${pname(r.pid)} · ${E(r.date)} · ${r.where === 'mosque' ? '🕌 مسجد' : '🏠 بيت'}</div>${r.note ? `<div class="small">${E(r.note)}</div>` : ''}${act ? `<input id="pfR_${E(r.id)}" placeholder="رد للطالب (اختياري)" style="margin:6px 0"><div class="row" style="gap:8px"><button class="btn sm grow" data-act="pfOk" data-i="${E(r.id)}">✅ قبول وتسجيل</button><button class="btn sm sec grow" data-act="pfNo" data-i="${E(r.id)}">رفض</button></div>` : `<div class="small muted">${(stTxt[r.status] || [''])[0]}${r.reply ? ' · ' + E(r.reply) : ''}${r.by ? ' · ' + E(r.by) : ''}</div>`}</div>`;
+    const row = (r, act) => `<div class="msg"><div class="meta"><b>${E(r.name)}</b> · ${pname(r.pid)} · ${E(r.date)} · ${r.where === 'mosque' ? '🕌 مسجد' : '🏠 بيت'}</div>${r.note ? `<div class="small">${E(r.note)}</div>` : ''}${act ? `<input id="pfR_${E(r.id)}" placeholder="رد للطالب (اختياري)" style="margin:6px 0"><div class="row" style="gap:8px"><button class="btn sm grow" data-act="pfOk" data-i="${E(r.id)}">✅ قبول وتسجيل</button><button class="btn sm sec grow" data-act="pfNo" data-i="${E(r.id)}">رفض</button></div>` : `<div class="small muted">${(stTxt[r.status] || [''])[0]}${r.reply ? ' · ' + E(r.reply) : ''}${r.by ? ' · ' + E(r.by) : ''}${r.rts ? ' · ' + SL.fmtDate(new Date(r.rts)) + ' ' + SL.fmtTime(r.rts) : ''}</div>`}</div>`;
     return `<div class="card"><h2 style="margin:0 0 4px;font-size:18px">✉️ طلبات الصلوات الفائتة</h2><div class="hint">الطالب يرسل طلباً لصلاة فاتت. عند القبول تُسجَّل له الصلاة (بعلامة «سجّلتها الإدارة») ويُشعَر بالرد.</div></div>
       <div class="card"><h3 style="margin:0 0 8px">بانتظار القرار (${N(pend.length)})</h3><div class="col">${pend.length ? pend.map(r => row(r, 1)).join('') : '<div class="empty">لا طلبات معلّقة</div>'}</div></div>
       ${done.length ? `<div class="card"><h3 style="margin:0 0 8px">آخر القرارات</h3><div class="col">${done.map(r => row(r, 0)).join('')}</div></div>` : ''}`;
@@ -67,5 +67,6 @@
   };
   SL.act.pfOk = el => decide(el.dataset.i, true);
   SL.act.pfNo = el => decide(el.dataset.i, false);
-  (SL.xTabs = SL.xTabs || []).push(['preq', '✉️ طلبات الصلاة', tReq]);
+  const tab = ['preq', '✉️ طلبات الصلاة', tReq]; Object.defineProperty(tab, 1, { get: () => { const n = (SL.cache.pfAll || []).filter(r => r.status === 'pending').length; return '✉️ طلبات الصلاة' + (n ? ' 🔴' + SL.n(n) : ''); } });
+  (SL.xTabs = SL.xTabs || []).push(tab);
 })(window.SL);

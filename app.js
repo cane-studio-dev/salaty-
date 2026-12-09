@@ -516,6 +516,7 @@
       <div class="card col">
         ${!login || st ? `<label class="f">الاسم الكامل<input type="text" id="aName" placeholder="مثال: محمد أحمد علي" autocomplete="name"></label>` : ''}
         <label class="f">رقم التليفون<input type="tel" id="aPhone" placeholder="01xxxxxxxxx" inputmode="numeric" autocomplete="tel" value="${E(SL.load('lastPhone', ''))}"></label>
+        ${!login && !st ? `<label class="f">رقم ولي الأمر<input type="tel" id="aPar" placeholder="01xxxxxxxxx" inputmode="numeric" autocomplete="off"></label><div class="hint">تصل لولي أمرك تقارير متابعة عن صلاتك وورِدك. الرقم لا يظهر لأي طالب.</div>` : ''}
         ${!login ? `<label class="check"><input type="checkbox" id="aWallet"><span>رقمي عليه محفظة إلكترونية (اختياري — للجوائز المستقبلية)</span></label>
           <label class="f">المدينة<select id="aCity">${SL.CITIES.map(c => `<option value="${c.id}" ${SL.settings.cityId === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}</select></label>` : ''}
         <label class="f">رمز القفل السري (PIN) ${st ? '— اختياري' : ''}<input type="password" id="aPin" inputmode="numeric" maxlength="4" placeholder="٤ أرقام" autocomplete="off"></label>
@@ -564,6 +565,8 @@
     if (!st && !/^\d{4}$/.test(pin)) return bad('الرمز السري لازم يكون ٤ أرقام');
     if (st && pin && !/^\d{4}$/.test(pin)) return bad('الرمز السري لازم يكون ٤ أرقام');
     if (!login && pin !== pin2) return bad('الرمزان غير متطابقين');
+    const parent = (!login && !st) ? SL.normPhone(SL.latinDigits(v('#aPar'))) : '';
+    if (!login && !st) { const pe = SL.checkParent ? SL.checkParent(parent) : (SL.validPhone(parent) ? '' : 'اكتب رقم ولي الأمر'); if (pe) return bad(pe); if (parent === phone) return bad('اكتب رقم ولي أمرك، وليس رقمك أنت'); }
     el.disabled = true; const old = el.textContent; el.textContent = 'لحظة…';
     try {
       let me;
@@ -576,7 +579,7 @@
         me = { role: 'student', name, phone, sid, cityId, wallet, pinHash, createdAt: Date.now() };
         SL.queue('users', phone, { name, phone, sid, pinHash, wallet, cityId, role: 'student', ts: Date.now() }, { merge: false });
       }
-      SL.me = me; SL.settings.cityId = cityId; SL.saveSettings(); enter();
+      SL.me = me; SL.settings.cityId = cityId; SL.saveSettings(); if (parent && me.role === 'student') { SL.save('parent', parent); SL.queue('parents', me.sid, { sid: me.sid, name: me.name, phone: me.phone, parent, ts: Date.now() }, { merge: true }); } enter();
       ui.toast(`أهلاً بك يا ${name.split(' ')[0]} 🤍`);
     } catch (e) { bad(typeof e === 'string' ? e : why(e)); el.disabled = false; el.textContent = old; }
   };
