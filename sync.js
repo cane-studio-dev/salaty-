@@ -8,7 +8,7 @@
   SL.cloud = { enabled: cloudOn, online: navigator.onLine, pending: 0, lastSync: SL.load('lastSync', 0), error: null };
   SL.cache = Object.assign({ settings: {}, ann: [], wird: [], msgs: [], daysAll: {}, users: [], wirdDone: [], staff: [], staffMsgs: [], actsAll: {}, wirdAll: {}, dhikr: [] }, SL.load('cache', {}));
   const saveCache = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => SL.save('cache', SL.cache), 400); }; })();
-  const notify = (() => { let t, last = 0; return () => { clearTimeout(t); const wait = Math.max(400, 1200 - (Date.now() - last)); t = setTimeout(() => { last = Date.now(); SL.emit('data'); }, wait); }; })();
+  const notify = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => SL.emit('data'), 120); }; })();
   const status = () => { SL.cloud.pending = outbox().length; SL.emit('status'); };
 
   /* ---------- الطابور ---------- */
@@ -102,6 +102,7 @@
       listen(db.collection('spons_stat').limit(3000), s => { SL.cache.spStat = snapArr(s); });
       listen(db.collection('surveys').orderBy('ts', 'desc').limit(30), s => { SL.cache.surveys = snapArr(s); });
       listen(db.collection('survey_r').orderBy('ts', 'desc').limit(1500), s => { SL.cache.svAll = snapArr(s); });
+      listen(db.collection('prayer_req').orderBy('ts', 'desc').limit(300), s => { SL.cache.pfAll = snapArr(s); });
       if (me.role === 'super') listen(db.collection('staff'), s => { SL.cache.staff = snapArr(s); });
     } else if (me.sid) {
       listen(db.collection('messages').where('to', 'in', [me.sid, 'all']), s => { SL.cache.msgs = snapArr(s); });
@@ -110,6 +111,7 @@
       listen(db.collection('sponsors'), s => { SL.cache.sponsors = snapArr(s); });
       listen(db.collection('surveys').where('on', '==', true), s => { SL.cache.surveys = snapArr(s); });
       listen(db.collection('survey_r').where('sid', '==', me.sid), s => { SL.cache.svMine = snapArr(s); });
+      listen(db.collection('prayer_req').where('sid', '==', me.sid), s => { SL.cache.pfMine = snapArr(s); });
       listen(db.collection('learn').where('sid', '==', me.sid), s => { SL.cache.learn = snapArr(s); });
       if (me.phone) listen(db.collection('users').doc(me.phone), s => { const u = s.data(); SL.cache.myMod = u ? (u.mod || null) : null; SL.save('myMod', SL.cache.myMod); });
     }

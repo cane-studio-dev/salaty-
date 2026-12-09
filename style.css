@@ -822,3 +822,28 @@ header.top .brand span{overflow:hidden;text-overflow:ellipsis}
 .rqv{cursor:pointer;border-radius:8px;transition:.2s}.rqv i{font-style:normal;color:var(--accent);font-size:.8em}
 .rqv.play{background:color-mix(in srgb,var(--accent) 22%,transparent)}
 .wsegs{gap:5px;overflow:visible}.wsegs button{flex:1;padding:9px 2px;font-size:12.5px;min-width:0}
+
+/* ===== الأدوات الإسلامية ===== */
+.friBan{display:block;width:100%;margin:0 0 10px;padding:11px;border:0;border-radius:14px;background:linear-gradient(135deg,#43a047,#1b5e20);color:#fff;font:inherit;font-weight:700}
+.hcG{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.hcH{text-align:center;font-size:11px;color:var(--muted);padding:2px 0}
+.hcD{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;border:0;border-radius:12px;background:var(--card2);color:var(--text);font:inherit;padding:0}
+.hcD b{font-size:16px}.hcD small{font-size:9.5px;color:var(--muted)}
+.hcD.fri{background:color-mix(in srgb,#43a047 16%,var(--card2))}
+.hcD.now{outline:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--card2))}
+.hcD i{position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:#d4a24c}
+.imT{width:100%;border-collapse:collapse;text-align:center;font-size:13.5px}.imT th,.imT td{padding:7px 3px;border-bottom:1px solid var(--line,rgba(128,128,128,.2))}.imT tr.now{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:700}.imT small{color:var(--muted)}
+.qbBox{position:relative;width:min(280px,76vw);aspect-ratio:1;margin:14px auto}
+.qbTop{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:20px;color:var(--accent);z-index:2}
+.qbDial{position:absolute;inset:0;border-radius:50%;border:5px solid var(--accent);background:var(--card2);transition:transform .15s linear,box-shadow .2s}
+.qbDial.ok{box-shadow:0 0 0 6px color-mix(in srgb,#2e9d6a 45%,transparent);border-color:#2e9d6a}
+.qbDial span{position:absolute;font-size:12px;color:var(--muted)}.qn{top:6px;left:50%;transform:translateX(-50%);color:#d9534f!important;font-weight:700}.qs{bottom:6px;left:50%;transform:translateX(-50%)}.qe{left:8px;top:50%;transform:translateY(-50%)}.qw{right:8px;top:50%;transform:translateY(-50%)}
+.qbK{position:absolute;inset:0}.qbK span{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:30px;color:inherit}
+.zkL{display:block;margin-top:10px;font-weight:700;font-size:14px}.zkL input,.zkL select{display:block;width:100%;margin-top:4px;font-weight:400}.zkL small{display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:2px}
+.qdb{width:40px;height:40px;border-radius:50%;border:0;background:var(--card2);color:var(--text);font-size:22px;font-weight:700}
+.tlWrap{position:relative;padding-right:22px;margin-top:6px}.tlWrap:before{content:'';position:absolute;right:7px;top:6px;bottom:6px;width:3px;border-radius:3px;background:color-mix(in srgb,var(--accent) 40%,transparent)}
+.tlI{position:relative;margin-bottom:12px}.tlDot{position:absolute;right:-21px;top:14px;width:15px;height:15px;border-radius:50%;background:var(--accent);border:3px solid var(--bg,#fff)}
+.tlC{background:var(--card);border-radius:16px;padding:12px 14px}
+.asG{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.asI{position:relative;background:var(--card);border-radius:14px;padding:12px 10px;text-align:center;cursor:pointer}.asI b{display:block;font-family:Amiri,serif;font-size:20px;color:var(--accent)}.asI small{display:block;font-size:12px;color:var(--muted);line-height:1.6;margin-top:3px}
+.asI.ok{background:color-mix(in srgb,#2e9d6a 14%,var(--card))}.asI i{position:absolute;top:6px;left:8px;color:#2e9d6a;font-style:normal;font-weight:700}

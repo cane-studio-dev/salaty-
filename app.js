@@ -189,7 +189,7 @@
     if (s.st === 'done') right = `<span class="badge ${s.rec.sus ? 'bad' : 'ok'}">${s.rec.sus ? '⚠️ مسجد — غير صادق' : '✓ ' + (s.rec.where === 'mosque' ? 'في المسجد 🕌' : 'في البيت 🏠')}</span><div class="tm">${SL.fmtTime(s.rec.ts)}${s.rec.delay != null ? ' · بعد ' + N(s.rec.delay) + ' د' : ''}${s.rec.manual ? ' · ✍️ سجّلتها الإدارة' : ''}</div>${pendingDay(s.rec) ? '<div class="small" style="color:var(--warn,#b45309)">⏳ بانتظار الإرسال للإدارة</div>' : ''}`;
     else if (s.st === 'open') right = `<button class="btn sm" data-act="pray" data-p="${s.id}">سجّلت صلاتي ✓</button><div class="tm">يُغلق بعد <b class="num" data-cd="win" data-at="${s.end}">${SL.fmtDur(s.end - Date.now())}</b></div>`;
     else if (s.st === 'upcoming') right = `<span class="badge">بعد <span class="num" data-cd="until" data-at="${s.at}">${SL.fmtDur(s.at - Date.now())}</span></span>`;
-    else right = '<span class="badge bad">فاتت · أُغلق التسجيل</span>';
+    else right = '<span class="badge bad">فاتت · أُغلق التسجيل</span>' + (SL.me && SL.me.sid && !SL.demo && !isStaff() ? `<div><button class="btn sm sec" style="margin-top:4px" data-act="pfAsk" data-p="${s.id}">✉️ أرسل للإدارة</button></div>` : '');
     return `<div class="prow ${s.st}" ${s.st === 'done' ? `data-act="dua" data-p="${s.id}" style="cursor:pointer"` : ''}><div class="ic">${s.icon}</div><div><div class="nm">${s.name}</div><div class="tm num">${SL.fmtTime(s.at)}</div></div><div class="go">${right}</div></div>`;
   };
   SL.pages.home = () => {
@@ -206,7 +206,7 @@
         <div class="countdown"><div><div class="small" style="opacity:.85">الصلاة القادمة</div><div style="font-weight:700;font-size:20px">${next.icon} ${next.name}${next.tomorrow ? ' (غداً)' : ''} <span class="small num" style="opacity:.8">${SL.fmtTime(next.at)}</span></div></div><div class="t num" data-cd="until" data-at="${next.at}">${SL.fmtDur(next.at - now)}</div></div>
         ${soon ? `<div class="wudu">🚿 اقترب موعد صلاة ${next.name} — تجهّز بالوضوء وتوجّه إلى المسجد 🕌</div>` : open ? `<div class="wudu">✨ حان وقت ${open.name} — صلِّ ثم سجّلها (التسجيل متاح حتى ${SL.fmtTime(open.end)})</div>` : `<div class="wudu">⏳ ${next.name} بعد ${human(next.at - now)} — لا تنسَ أذكارك 🌿</div>`}
         <div class="sub">أتممت اليوم <b>${N(doneN)}</b> من ٥ صلوات</div></div>
-      ${SL.gamesHome ? SL.gamesHome() : ''}${installCard()}${heroCards(allDays(), true)}
+      ${SL.gamesHome ? SL.gamesHome()+(SL.toolsHome?SL.toolsHome():'') : ''}${installCard()}${heroCards(allDays(), true)}
       <div class="plist">${states.map(prayerRow).join('')}</div>
       ${SL.kitHome ? SL.kitHome() : ''}${SL.extrasHome ? SL.extrasHome() : ''}
       ${(SL.cache.ann || []).filter(a => a.kind !== 'honor' && a.show !== false).slice(0, 8).map(a => { const k = POST_KINDS[a.kind] || POST_KINDS.announce, hd = a.kind === 'hadith'; return `<div class="card post-${a.kind || 'announce'}"><div class="row"><h3 class="grow">${k[0]} ${E(a.title || k[1])}</h3><span class="badge">${k[1]}</span></div><div style="${hd ? "font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:2.1;text-align:center;padding:6px 4px" : 'line-height:1.9'};white-space:pre-wrap">${E(a.text)}</div>${a.src ? `<div class="small muted" style="margin-top:6px;text-align:center">${E(a.src)}</div>` : ''}${a.img ? `<img class="annimg" src="${a.img}" alt="" data-act="annZoom" data-i="${E(a.id)}">` : ''}<div class="small muted" style="margin-top:8px">${SL.fmtShort(SL.dkey(new Date(a.ts)))}</div></div>`; }).join('')}
