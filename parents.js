@@ -143,7 +143,7 @@
       <input type="text" id="parQ" placeholder="ابحث باسم الطالب أو الرقم…" value="${E(S.q || '')}" data-ch="parSearch" style="margin-top:8px"></div>
     <div class="card"><div class="col">${rows.length ? rows.map(r => { const g = GR(r.m.score); return `<div class="msg"><div class="meta"><b>${E(r.u.name)}</b> <span class="badge" style="background:${g.c};color:#fff">${g.t} · ${N(r.m.score)}٪</span></div>
         <div class="small muted">صلوات ${N(r.m.pr)}/${N(5 * r.m.n)} · فجر ${N(r.m.fj)}/${N(r.m.n)} · ورد ${N(r.m.wd)} · ولي الأمر: <span class="num">${r.par ? E(r.par) : 'لم يُسجَّل'}</span></div>
-        <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm grow" data-act="parOne" data-s="${E(r.u.sid)}">🖼️ التقرير</button>${r.par ? `<a class="btn sm sec grow" style="text-align:center" target="_blank" rel="noopener" href="${E(wa(r.par, txt(r, C)))}">💬 واتساب</a>` : ''}</div></div>`; }).join('') : '<div class="empty">لا طلاب</div>'}</div></div>`;
+        <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm grow" data-act="parOne" data-s="${E(r.u.sid)}">🖼️ التقرير</button>${r.par ? `<button class="btn sm sec grow" data-act="parWa" data-s="${E(r.u.sid)}">💬 واتساب بالصورة</button>` : ''}</div></div>`; }).join('') : '<div class="empty">لا طلاب</div>'}</div></div>`;
   };
   document.addEventListener('change', e => { const a = e.target && e.target.dataset && e.target.dataset.ch; if (a && SL.act[a] && /^par/.test(a)) SL.act[a](e.target); });
   SL.act.parKind = el => { S.kind = el.dataset.k; SL.render(true); };
@@ -152,6 +152,15 @@
   SL.act.parSearch = el => { S.q = el.value; SL.render(true); };
   SL.act.parSel = () => ui.toast('اضغط «كل التقارير PDF» لتجهيز تقارير كل الطلاب المعروضين');
   SL.act.parOne = el => { const C = CUR || compute(), r = C.rows.find(x => x.u.sid === el.dataset.s); if (!r) return; H().showImg(drawReport, optsOf(r, C), `report-${r.u.name.replace(/\s+/g, '-')}.png`, '👨‍👩‍👦 تقرير ولي الأمر'); };
+  SL.act.parWa = async el => {
+    const C = CUR || compute(), r = C.rows.find(x => x.u.sid === el.dataset.s); if (!r || !r.par) return; ui.toast('جارٍ تجهيز الصورة…', 1500);
+    let blob; try { const c = await drawReport(optsOf(r, C)); blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(), 'image/png')); } catch (e) { return ui.toast('تعذّر تجهيز الصورة'); }
+    const fn = `report-${r.u.name.replace(/\s+/g, '-')}.png`, file = new File([blob], fn, { type: 'image/png' }), text = txt(r, C), link = wa(r.par, text);
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { ui.toast('اختر واتساب ثم ولي الأمر: ' + r.par, 5000); await navigator.share({ files: [file], text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    let copied = false; try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); copied = true; } catch (e) { }
+    if (!copied) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; document.body.appendChild(a); a.click(); a.remove(); }
+    ui.toast(copied ? 'نُسخت الصورة ✓ الصقها في المحادثة (Ctrl+V)' : 'تم تحميل الصورة — أرفقها في المحادثة', 6000); window.open(link, '_blank', 'noopener');
+  };
   SL.act.parAll = async () => {
     if (S.busy) return; const C = CUR || compute(), q = (S.q || '').trim(), rows = C.rows.filter(r => !q || r.u.name.includes(q) || (r.par || '').includes(q)); if (!rows.length) return ui.toast('لا طلاب لتجهيز تقاريرهم');
     S.busy = true; ui.toast(`جارٍ تجهيز ${N(rows.length)} تقرير… ⏳`, 4000);
