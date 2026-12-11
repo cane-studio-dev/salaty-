@@ -430,10 +430,11 @@
   SL.honorPrev = false;
   SL.pages.honor = () => {
     const S = cs(), docs = allDays(), now = new Date(), cur = SL.cycleOf(now), idx = SL.honorPrev ? cur - 1 : cur, rng = SL.cycleRange(idx);
-    const board = SL.aggregateAll(docs, allActs(), allWird(), rng.from, rng.to).slice(0, 10), me = meEff(), left = SL.daysBetween(now, SL.fromKey(SL.cycleRange(cur).to)) + 1;
+    const board = SL.aggregateAll(docs, allActs(), allWird(), rng.from, rng.to).filter(b => !(SL.isHidden && SL.isHidden(b.sid))).slice(0, 10), me = meEff(), left = SL.daysBetween(now, SL.fromKey(SL.cycleRange(cur).to)) + 1;
     const medals = ['🥇', '🥈', '🥉', '4', '5'];
     let h = heroCards(docs);
     if (S.showBoard === false) return h + '<div class="card empty">لوحة الشرف مخفية مؤقتاً من الإدارة.</div>';
+    if (SL.load('priv', 0) && SL.me && SL.me.role === 'student') h += '<div class="card" style="background:color-mix(in srgb,var(--accent) 12%,var(--card))"><b>🔒 وضع الخصوصية مفعّل</b><div class="small muted" style="margin-top:4px;line-height:1.8">أنت غير ظاهر في لوحة الشرف، ونقاطك تُحسب لك كالعادة.</div><button class="btn sm sec" style="margin-top:8px" data-act="privOpen">إعدادات الخصوصية</button></div>';
     h += `<div class="card"><div class="row"><h2 class="grow">🏆 لوحة الشرف</h2><span class="chip">${SL.honorPrev ? 'الدورة السابقة' : 'تتجدد بعد ' + N(left) + ' يوم'}</span></div>
       <div class="seg" style="margin:6px 0 12px"><button data-act="honorSw" data-p="0" class="${!SL.honorPrev ? 'on' : ''}">الدورة الحالية</button><button data-act="honorSw" data-p="1" class="${SL.honorPrev ? 'on' : ''}">الدورة السابقة</button></div>
       <div class="hint" style="margin-bottom:10px">من ${SL.fmtShort(rng.from)} إلى ${SL.fmtShort(rng.to)} · النقاط = الصلاة (التزام + سرعة + مسجد) + التسبيح + الأذكار + الأدعية + القرآن + الورد</div>

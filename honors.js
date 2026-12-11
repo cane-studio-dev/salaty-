@@ -145,6 +145,9 @@
   let MINE = loadLS('mine', {});                // ملفي المحلي {av, img}
   const prof = sid => (SL.me && sid === SL.me.sid) ? Object.assign({}, PF[sid] || {}, MINE) : (PF[sid] || {});
   const avInner = p => p.img ? `<img src="${p.img}" alt="">` : (p.sv !== undefined && SVG[p.sv]) ? svOf(p.sv) : (() => { const a = PRESETS[p.av] || null; return a ? `<span class="avp" style="background:linear-gradient(145deg,${a[1]},${a[2]})">${a[0]}</span>` : `<span class="avp" style="background:linear-gradient(145deg,#334155,#0f172a)">🙂</span>`; })();
+  /* وضع الخصوصية: من فعّله لا يظهر لغير الإدارة */
+  SL.isHidden = sid => { if (!sid || isStaff()) return false; if (SL.me && sid === SL.me.sid) return !!SL.load('priv', 0); const p = PF[sid]; return !!(p && p.priv); };
+  SL.pushProfileNow = () => pushProfile(true);
   const FR = { 1: 'fr1', 2: 'fr2', 3: 'fr3', 4: 'frn' };
   SL.avatarHtml = (sid, size = 44, rank = 0) => { const p = prof(sid), f = FR[rank > 3 ? 4 : rank] || ''; return `<div class="hav ${f}" style="--s:${size}px">${rank === 1 ? '<em class="crown">👑</em>' : ''}<div class="havin">${avInner(p)}</div></div>`; };
   const shrink = (file, size, q, crop) => new Promise((res, rej) => {
@@ -158,9 +161,9 @@
   let pushed = loadLS('pushed', '');
   const pushProfile = (force) => {
     if (!SL.me || !SL.me.sid || isStaff() || SL.demo) return; const L = SL.honorLife(); if (!L) return;
-    const d = { sid: SL.me.sid, name: SL.me.name, tb: L.top.map(b => b.k), rk: L.rk.i, pts: L.m.points, ts: Date.now() };
-    if (MINE.img) d.img = MINE.img; if (MINE.av !== undefined && !MINE.img) d.av = MINE.av; if (MINE.sv !== undefined && !MINE.img) d.sv = MINE.sv;
-    const sig = JSON.stringify([d.tb, d.rk, d.img ? d.img.length : 0, d.av, d.sv, d.name]); if (!force && sig === pushed) return;
+    const priv = !!SL.load('priv', 0), d = priv ? { sid: SL.me.sid, name: '', priv: 1, ts: Date.now() } : { sid: SL.me.sid, name: SL.me.name, tb: L.top.map(b => b.k), rk: L.rk.i, pts: L.m.points, ts: Date.now() };
+    if (!priv && MINE.img) d.img = MINE.img; if (!priv && MINE.av !== undefined && !MINE.img) d.av = MINE.av; if (!priv && MINE.sv !== undefined && !MINE.img) d.sv = MINE.sv;
+    const sig = JSON.stringify([d.tb, d.rk, d.img ? d.img.length : 0, d.av, d.sv, d.name, d.priv]); if (!force && sig === pushed) return;
     pushed = sig; saveLS('pushed', sig); SL.queue('profiles', SL.me.sid, d, { merge: false });
     PF[SL.me.sid] = d; saveLS('prof', PF);
   };

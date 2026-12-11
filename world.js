@@ -206,7 +206,7 @@
   /* ================= ٥) الشريط الإخباري المتحرك ================= */
   const tickOn = () => SL.settings && SL.settings.ticker !== false;
   SL.event = (kind, text, key) => {
-    if (!SL.me || SL.demo || !text) return; const id = 'e_' + hash(key || (kind + text)).toString(36), now = Date.now();
+    if (!SL.me || SL.demo || !text || (SL.isHidden && SL.isHidden(SL.me.sid))) return; const id = 'e_' + hash(key || (kind + text)).toString(36), now = Date.now();
     const log = lsGet('news', []); if (!log.some(n => n.id === id)) { log.push({ id, t: now, x: text }); lsSet('news', log.filter(n => now - n.t < 3 * 864e5).slice(-60)); }
     if ((SL.cache.events || []).some(e => e.id === id)) return;
     const who = isStu() ? SL.me.name : 'الإدارة';
@@ -228,7 +228,7 @@
     if (Object.keys(cur).length) lsSet('pfsnap', cur);
   };
   /* ترتيب لوحة الشرف: من تقدّم ومن تفوّق على من */
-  const curBoard = () => { try { const now = new Date(), cur = SL.cycleOf(now), rng = SL.cycleRange(cur); return { c: cur, l: SL.aggregateAll(SL.allDays(), SL.allActs(), SL.allWird(), rng.from, rng.to).filter(b => b.pts > 0).slice(0, 12).map(b => ({ sid: b.sid, name: b.name, pts: Math.round(b.pts) })) }; } catch (e) { return { c: 0, l: [] }; } };
+  const curBoard = () => { try { const now = new Date(), cur = SL.cycleOf(now), rng = SL.cycleRange(cur); return { c: cur, l: SL.aggregateAll(SL.allDays(), SL.allActs(), SL.allWird(), rng.from, rng.to).filter(b => b.pts > 0 && !(SL.isHidden && SL.isHidden(b.sid))).slice(0, 12).map(b => ({ sid: b.sid, name: b.name, pts: Math.round(b.pts) })) }; } catch (e) { return { c: 0, l: [] }; } };
   const rankWatch = () => {
     if (!SL.me || !SL._daysLoaded) return; const B = curBoard(); if (!B.l.length) return; const snap = lsGet('board', null); lsSet('board', { c: B.c, t: Date.now(), l: B.l });
     if (!snap || snap.c !== B.c || Date.now() - snap.t > 864e5) return;
@@ -253,10 +253,10 @@
   };
   const newsItems = () => {
     const out = [], today = SL.dkey(), D = SL.cache.daysAll || {}, now = Date.now();
-    const evs = (SL.cache.events || []).filter(e => e && e.text && now - (e.ts || 0) < 3 * 864e5).sort((a, b) => (b.ts || 0) - (a.ts || 0)).map(e => e.text);
+    const evs = (SL.cache.events || []).filter(e => e && e.text && !(SL.isHidden && SL.isHidden(e.sid)) && now - (e.ts || 0) < 3 * 864e5).sort((a, b) => (b.ts || 0) - (a.ts || 0)).map(e => e.text);
     Array.from(new Set(evs.concat(lsGet('news', []).slice().reverse().map(n => n.x)))).slice(0, 14).forEach(x => out.push(x));
     const BD = curBoard().l; for (let i = 0, k = 0; i < Math.min(7, BD.length - 1) && k < 2; i++) { const g = BD[i].pts - BD[i + 1].pts; if (g >= 0 && g <= 8) { out.push(`🏁 منافسة ساخنة على المركز ${N(i + 1)}: ${BD[i].name} و${BD[i + 1].name} يفصل بينهما ${N(g)} نقطة فقط`); k++; } }
-    const docs = Object.keys(D).map(k => D[k]).filter(d => d && d.sid && d.date && d.p);
+    const docs = Object.keys(D).map(k => D[k]).filter(d => d && d.sid && d.date && d.p && !(SL.isHidden && SL.isHidden(d.sid)));
     const fj = docs.filter(d => d.date === today && d.p.fajr).length; if (fj) out.push(`🌅 صلّى الفجر اليوم ${N(fj)} من أشبال الفجر، تقبّل الله منهم`);
     const wk = new Set(); for (let i = 0; i < 7; i++) wk.add(SL.dkey(new Date(now - i * 864e5))); let pr = 0; docs.forEach(d => { if (wk.has(d.date)) ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(p => { if (d.p[p]) pr++; }); }); if (pr > 5) out.push(`🕌 سُجّلت ${N(pr)} صلاة هذا الأسبوع على المنصة`);
     const by = {}; docs.forEach(d => { if (d.p.fajr) (by[d.sid] = by[d.sid] || { n: d.name, s: new Set() }).s.add(d.date); }); let best = null;
