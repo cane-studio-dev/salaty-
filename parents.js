@@ -13,26 +13,36 @@
   };
   const checkParent = p => { p = SL.normPhone(p); if (!SL.validPhone(p)) return 'رقم ولي الأمر غير صحيح — اكتبه بالشكل 01xxxxxxxxx'; if (SL.me && p === SL.me.phone) return 'اكتب رقم ولي أمرك، وليس رقمك أنت'; return ''; };
   SL.checkParent = checkParent;
-  let asked = false;
   const ask = (edit) => {
     ui.sheet(`<div style="text-align:center;font-size:42px">👨‍👩‍👦</div><h2 style="margin:6px 0;text-align:center;font-size:19px">${edit ? 'رقم ولي الأمر' : 'رقم ولي أمرك من فضلك'}</h2>
       <div class="small muted" style="line-height:1.9;text-align:center;margin-bottom:10px">تصل إلى ولي أمرك تقارير متابعة عن صلاتك وورِدك من إدارة المبادرة. الرقم لا يظهر لأي طالب ولا يُستخدم لغير ذلك.</div>
       <label class="f">رقم ولي الأمر<input type="tel" id="pPar" inputmode="numeric" placeholder="01xxxxxxxxx" value="${E(SL.parentPhone())}"></label>
-      <button class="btn block" style="margin-top:12px" data-act="parSave">حفظ</button>${edit ? '' : '<button class="btn sec block" style="margin-top:8px" data-act="parLater">لاحقاً</button>'}`);
+      <button class="btn block" style="margin-top:12px" data-act="parSave">حفظ</button>`);
   };
-  SL.act.parSave = () => { const p = SL.normPhone(SL.latinDigits(val('#pPar'))), er = checkParent(p); if (er) return ui.toast(er, 4500); SL.saveParent(p); ui.close(); ui.toast('تم حفظ رقم ولي الأمر ✓ شكراً لك 🤍'); };
-  SL.act.parLater = () => { ui.close(); };
+  const gateEl = () => document.getElementById('parGate');
+  const gate = () => {
+    if (gateEl()) return; const d = document.createElement('div'); d.id = 'parGate';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:var(--bg,#fff);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto';
+    d.innerHTML = `<div class="card" style="max-width:420px;width:100%;padding:22px"><div style="text-align:center;font-size:52px">👨‍👩‍👦</div><h2 style="margin:8px 0;text-align:center;font-size:20px">رقم ولي أمرك مطلوب</h2>
+      <div class="small muted" style="line-height:1.9;text-align:center;margin-bottom:12px">لا يمكن متابعة استخدام التطبيق قبل تسجيل رقم ولي الأمر، لتصله تقارير متابعتك من إدارة المبادرة. الرقم لا يظهر لأي طالب.</div>
+      <label class="f">رقم ولي الأمر<input type="tel" id="pPar" inputmode="numeric" placeholder="01xxxxxxxxx" autocomplete="off"></label>
+      <button class="btn block" style="margin-top:12px" data-act="parSave">حفظ ومتابعة</button></div>`;
+    document.body.appendChild(d);
+  };
+  SL.act.parSave = () => { const p = SL.normPhone(SL.latinDigits(val('#pPar'))), er = checkParent(p); if (er) return ui.toast(er, 4500); SL.saveParent(p); const g = gateEl(); if (g) g.remove(); else ui.close(); ui.toast('تم حفظ رقم ولي الأمر ✓ شكراً لك 🤍'); if (SL.render) SL.render(true); };
   SL.act.parEdit = () => ask(true);
   const pull = async () => { // جهاز جديد: اجلب الرقم المحفوظ
     if (!SL.cloud || !SL.cloud.enabled || !navigator.onLine || !SL.me || !SL.me.sid) return;
     try { await SL.ensureAuth(); const d = await SL.getOnce(SL.fs().collection('parents').doc(SL.me.sid)); if (d.exists && d.data().parent) SL.save('parent', d.data().parent); } catch (e) { }
   };
+  let busy = false;
   const oldAR = SL.afterRender;
   SL.afterRender = tab => {
     if (oldAR) oldAR(tab);
-    if (asked || SL.demo || !SL.me || isStaff() || SL.me.role !== 'student' || SL.parentPhone() || SL.load('parAsk', 0) === SL.dkey()) return;
-    asked = true; SL.save('parAsk', SL.dkey());
-    pull().then(() => { if (!SL.parentPhone()) setTimeout(() => ask(false), 1200); });
+    if (SL.demo || !SL.me || isStaff() || SL.me.role !== 'student') { const g = gateEl(); if (g) g.remove(); return; }
+    if (SL.parentPhone()) { const g = gateEl(); if (g) g.remove(); return; }
+    if (busy || gateEl()) return; busy = true;
+    pull().then(() => { busy = false; if (!SL.parentPhone()) gate(); });
   };
   const oldSet = SL.pages.settings;
   SL.pages.settings = () => { let h = oldSet(); if (!isStaff() && SL.me && SL.me.role === 'student' && !SL.demo) h += `<div class="card"><h3>👨‍👩‍👦 ولي الأمر</h3><div class="setrow"><span>رقم ولي الأمر<br><small class="muted num">${SL.parentPhone() ? E(SL.parentPhone()) : 'لم يُسجَّل بعد'}</small></span><button class="btn sm sec" data-act="parEdit">${SL.parentPhone() ? 'تعديل' : 'إضافة'}</button></div></div>`; return h; };
@@ -130,7 +140,9 @@
   };
   const optsOf = (r, C) => ({ name: r.u.name, m: r.m, keys: C.keys, kind: S.kind, period: C.P.label, note: comment(r.u.name, r.m), serial: `AF-${SL.dkey().replace(/-/g, '').slice(2)}-${String(r.u.sid).slice(-4)}` });
   const wa = (par, text) => { let p = String(par).replace(/\D/g, ''); if (p.startsWith('0')) p = '2' + p; return `https://wa.me/${p}?text=${encodeURIComponent(text)}`; };
-  const txt = (r, C) => { const g = GR(r.m.score); return `السلام عليكم ورحمة الله وبركاته\nتقرير متابعة الطالب/ة ${r.u.name}\n${C.P.label}\n• الصلوات: ${N(r.m.pr)} من ${N(5 * r.m.n)}\n• الفجر: ${N(r.m.fj)} من ${N(r.m.n)}\n• الورد: ${N(r.m.wd)} من ${N(r.m.n)}\n• تقدير الأداء: ${g.t} (${N(r.m.score)}٪)\n${comment(r.u.name, r.m)}\nمبادرة أشبال الفجر — كفر الحمادية`; };
+  const txt = (r, C) => { const g = GR(r.m.score), f = r.u.name.split(' ')[0], w = S.kind === 'day' ? 'اليوم' : 'هذا الأسبوع';
+    const dua = g.st >= 4 ? `ما شاء الله تبارك الله 🌟 نسأل الله أن يبارك فيه ويثبّته ويجعله من أهل القرآن وعمّار المساجد.` : g.st === 3 ? `بارك الله فيه 🌱 وهو يسير في الطريق الصحيح، وبتشجيعكم سيصل لأعلى مستوى بإذن الله.` : `نسأل الله أن يعينه ويثبّته 🤍 وبكلمة طيبة منكم سنراه يتقدّم بإذن الله، ونحن معكم خطوة بخطوة.`;
+    return `السلام عليكم ورحمة الله وبركاته 🌙\nحضرة ولي أمر الطالب/ة ${r.u.name}، حفظكم الله ورعاكم 🤍\n\nيسعدنا في *مبادرة أشبال الفجر* أن نضع بين أيديكم تقرير متابعة ${f} ${w} (الصورة المرفقة):\n🕌 الصلوات: ${N(r.m.pr)} من ${N(5 * r.m.n)}\n🌅 الفجر: ${N(r.m.fj)} من ${N(r.m.n)}\n📖 الورد: ${N(r.m.wd)} من ${N(r.m.n)}\n🏅 تقدير الأداء: *${g.t}* (${N(r.m.score)}٪)\n\n${dua}\n\nشكراً لتعاونكم ودعمكم، وجزاكم الله خيراً.\n— إدارة مبادرة أشبال الفجر، كفر الحمادية 🕌`; };
   let CUR = null;
   const tPar = () => {
     const C = CUR = compute(), min = SL.rangeFrom(), t = SL.dkey(), q = (S.q || '').trim(), rows = C.rows.filter(r => !q || r.u.name.includes(q) || (r.par || '').includes(q)), noPar = C.rows.filter(r => !r.par).length;
@@ -143,7 +155,7 @@
       <input type="text" id="parQ" placeholder="ابحث باسم الطالب أو الرقم…" value="${E(S.q || '')}" data-ch="parSearch" style="margin-top:8px"></div>
     <div class="card"><div class="col">${rows.length ? rows.map(r => { const g = GR(r.m.score); return `<div class="msg"><div class="meta"><b>${E(r.u.name)}</b> <span class="badge" style="background:${g.c};color:#fff">${g.t} · ${N(r.m.score)}٪</span></div>
         <div class="small muted">صلوات ${N(r.m.pr)}/${N(5 * r.m.n)} · فجر ${N(r.m.fj)}/${N(r.m.n)} · ورد ${N(r.m.wd)} · ولي الأمر: <span class="num">${r.par ? E(r.par) : 'لم يُسجَّل'}</span></div>
-        <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm grow" data-act="parOne" data-s="${E(r.u.sid)}">🖼️ التقرير</button>${r.par ? `<button class="btn sm sec grow" data-act="parWa" data-s="${E(r.u.sid)}">💬 واتساب بالصورة</button>` : ''}</div></div>`; }).join('') : '<div class="empty">لا طلاب</div>'}</div></div>`;
+        <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm grow" data-act="parOne" data-s="${E(r.u.sid)}">🖼️ التقرير</button>${r.par ? `<button class="btn sm sec grow" data-act="parWa" data-s="${E(r.u.sid)}">💬 واتساب</button><button class="btn sm sec" data-act="parShare" data-s="${E(r.u.sid)}" title="مشاركة الصورة">📤</button>` : ''}</div></div>`; }).join('') : '<div class="empty">لا طلاب</div>'}</div></div>`;
   };
   document.addEventListener('change', e => { const a = e.target && e.target.dataset && e.target.dataset.ch; if (a && SL.act[a] && /^par/.test(a)) SL.act[a](e.target); });
   SL.act.parKind = el => { S.kind = el.dataset.k; SL.render(true); };
@@ -152,14 +164,20 @@
   SL.act.parSearch = el => { S.q = el.value; SL.render(true); };
   SL.act.parSel = () => ui.toast('اضغط «كل التقارير PDF» لتجهيز تقارير كل الطلاب المعروضين');
   SL.act.parOne = el => { const C = CUR || compute(), r = C.rows.find(x => x.u.sid === el.dataset.s); if (!r) return; H().showImg(drawReport, optsOf(r, C), `report-${r.u.name.replace(/\s+/g, '-')}.png`, '👨‍👩‍👦 تقرير ولي الأمر'); };
-  SL.act.parWa = async el => {
-    const C = CUR || compute(), r = C.rows.find(x => x.u.sid === el.dataset.s); if (!r || !r.par) return; ui.toast('جارٍ تجهيز الصورة…', 1500);
-    let blob; try { const c = await drawReport(optsOf(r, C)); blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(), 'image/png')); } catch (e) { return ui.toast('تعذّر تجهيز الصورة'); }
-    const fn = `report-${r.u.name.replace(/\s+/g, '-')}.png`, file = new File([blob], fn, { type: 'image/png' }), text = txt(r, C), link = wa(r.par, text);
-    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { ui.toast('اختر واتساب ثم ولي الأمر: ' + r.par, 5000); await navigator.share({ files: [file], text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-    let copied = false; try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); copied = true; } catch (e) { }
-    if (!copied) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; document.body.appendChild(a); a.click(); a.remove(); }
-    ui.toast(copied ? 'نُسخت الصورة ✓ الصقها في المحادثة (Ctrl+V)' : 'تم تحميل الصورة — أرفقها في المحادثة', 6000); window.open(link, '_blank', 'noopener');
+  const mkBlob = async (r, C) => { const c = await drawReport(optsOf(r, C)); return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(), 'image/png')); };
+  const fname = r => `report-${r.u.name.replace(/\s+/g, '-')}.png`;
+  SL.act.parWa = async el => { // يفتح محادثة ولي الأمر مباشرة والرسالة جاهزة، والصورة منسوخة للّصق
+    const C = CUR || compute(), r = C.rows.find(x => x.u.sid === el.dataset.s); if (!r || !r.par) return;
+    const link = wa(r.par, txt(r, C)), win = window.open('about:blank', '_blank'); let blob = null, copied = false;
+    try { blob = await mkBlob(r, C); } catch (e) { }
+    if (blob) { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); copied = true; } catch (e) { } if (!copied) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname(r); document.body.appendChild(a); a.click(); a.remove(); } }
+    if (win) win.location.href = link; else window.location.href = link;
+    ui.toast(copied ? 'فُتحت محادثة ولي الأمر ✓ الصورة منسوخة: اضغط لصق (Ctrl+V) ثم إرسال' : 'فُتحت المحادثة ✓ الصورة في التنزيلات: اضغط 📎 وأرفقها', 7000);
+  };
+  SL.act.parShare = async el => { // مشاركة الصورة عبر قائمة الهاتف
+    const C = CUR || compute(), r = C.rows.find(x => x.u.sid === el.dataset.s); if (!r) return;
+    try { const blob = await mkBlob(r, C), file = new File([blob], fname(r), { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: txt(r, C) }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    ui.toast('المشاركة بالصورة غير مدعومة هنا، استخدم زر واتساب');
   };
   SL.act.parAll = async () => {
     if (S.busy) return; const C = CUR || compute(), q = (S.q || '').trim(), rows = C.rows.filter(r => !q || r.u.name.includes(q) || (r.par || '').includes(q)); if (!rows.length) return ui.toast('لا طلاب لتجهيز تقاريرهم');
