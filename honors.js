@@ -450,7 +450,7 @@
   const showImg = async (draw, o, fname, title, evt) => {
     ui.toast('جارٍ التجهيز…', 1500);
     try { const b = await makeImg(draw, o), url = URL.createObjectURL(b); SL._hi = { url, fname, evt };
-      ui.sheet(`<h2 style="margin:0 0 8px;text-align:center;font-size:18px">${E(title)}</h2><img src="${url}" alt="" style="width:100%;border-radius:12px;border:1px solid var(--border)"><div class="row" style="margin-top:10px;gap:8px"><button class="btn grow" data-act="hiSave">⬇️ تحميل كصورة</button><button class="btn sec grow" data-act="hiPrint">🖨️ طباعة</button></div>`); }
+      ui.sheet(`<h2 style="margin:0 0 8px;text-align:center;font-size:18px">${E(title)}</h2><img src="${url}" alt="" style="width:100%;border-radius:12px;border:1px solid var(--border)"><div class="row" style="margin-top:10px;gap:8px"><button class="btn grow" data-act="hiSave">⬇️ تحميل كصورة</button><button class="btn sec grow" data-act="hiPrint">🖨️ طباعة</button></div><button class="btn block" style="margin-top:8px" data-act="hiShare">📤 شارك مع أصدقائك</button>`); }
     catch (e) { ui.toast('تعذّر إنشاء الصورة'); }
   };
   SL.act.hiSave = () => { hiEvt('حفظ'); const a = document.createElement('a'); a.href = SL._hi.url; a.download = SL._hi.fname; document.body.appendChild(a); a.click(); a.remove(); };

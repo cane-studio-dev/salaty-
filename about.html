@@ -24,6 +24,7 @@ ul{padding-inline-start:22px;margin:6px 0}
 .ayah{font-family:Amiri,'Traditional Arabic',serif;font-size:24px;text-align:center;color:var(--g2);line-height:2.1;margin:6px 0}
 .src{font-size:13.5px;color:var(--mu);text-align:center}
 .ad{min-height:90px;margin:16px 0;text-align:center}
+.nws{display:grid;gap:14px;margin-top:10px}.nw{border:1px solid #e3ece6;border-radius:16px;overflow:hidden;background:#fff}.nw img{width:100%;display:block;max-height:340px;object-fit:cover}.nw .b{padding:10px 14px}.nw .d{font-size:13px;color:var(--mu)}.nw b{color:var(--g2)}.nw p{margin:4px 0;white-space:pre-wrap;line-height:1.9;font-size:16px}
 footer{text-align:center;color:var(--mu);font-size:14px;padding:10px 16px 40px}
 footer a{color:var(--g)}
 </style>
@@ -40,6 +41,11 @@ footer a{color:var(--g)}
 <section>
   <h2>ما هي المبادرة؟</h2>
   <p>«أشبال الفجر» مبادرة تربوية تشرف عليها الأبلة رانيا مع فريق المتابعة، هدفها أن يحب الطفل الصلاة ويواظب عليها. نقدّم تحديات أسبوعية وجوائز رمزية ومتابعة لطيفة وكلمات تشجيع، ونحتفل بكل خطوة مهما كانت صغيرة.</p>
+</section>
+
+<section id="newsSec" hidden>
+  <h2>📸 من أخبار المبادرة ولحظاتها</h2>
+  <div class="nws" id="nws"></div>
 </section>
 
 <section>
@@ -106,6 +112,8 @@ footer a{color:var(--g)}
     <li>نجمع الحد الأدنى من البيانات اللازمة لعمل التطبيق: الاسم، رقم الهاتف، الرقم السري (مشفّر)، وسجل الصلوات والأنشطة.</li>
     <li>لا نبيع بيانات الأطفال ولا نشاركها مع المعلنين، ولا نستخدمها لاستهداف الإعلانات.</li>
     <li>أي إعلانات تظهر تكون غير مخصصة وبدون تتبّع شخصي، وفي أماكن محدودة وبعيدة عن الصلاة والورد.</li>
+    <li>نطلب رقم ولي الأمر لإرسال تقارير متابعة الطفل فقط، ولا يظهر لأي طالب ولا يُستخدم لغير ذلك.</li>
+    <li>للطالب خيار «وضع الخصوصية» لإخفاء اسمه ونشاطه عن باقي الأشبال.</li>
     <li>يمكن لولي الأمر طلب حذف بيانات طفله بالتواصل مع المشرفين داخل التطبيق.</li>
     <li>تُحفظ البيانات على خدمة Google Firebase.</li>
   </ul>
@@ -113,5 +121,29 @@ footer a{color:var(--g)}
 
 </main>
 <footer>© مبادرة أشبال الفجر — كفر الحمادية<br><a href="./">فتح التطبيق</a> · <a href="#privacy">سياسة الخصوصية</a></footer>
+<script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  var cfg={apiKey:"AIzaSyAud3byzy92lpntqPn6HbaA0CvsYKQ1HGg",authDomain:"salaty-2-d31ac.firebaseapp.com",projectId:"salaty-2-d31ac",storageBucket:"salaty-2-d31ac.firebasestorage.app",messagingSenderId:"549780766949",appId:"1:549780766949:web:f8eaa2434bca59a9ed140c"};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var dt=function(t){try{return new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
+  var img=function(s){return /^data:image\/(jpeg|png|webp);base64,/.test(s||'')?'<img src="'+s+'" alt="" loading="lazy">':''};
+  try{
+    firebase.initializeApp(cfg);
+    firebase.auth().signInAnonymously().then(function(){
+      var db=firebase.firestore();
+      return Promise.all([db.collection('announcements').orderBy('ts','desc').limit(15).get(),db.collection('moments').orderBy('ts','desc').limit(15).get()]);
+    }).then(function(r){
+      var items=[];
+      r[0].forEach(function(d){var a=d.data();if(a.show===false||a.kind==='honor'||!(a.text||a.img))return;items.push({ts:a.ts||0,html:'<div class="nw">'+img(a.img)+'<div class="b"><div class="d">'+esc(dt(a.ts))+'</div>'+(a.title?'<b>'+esc(a.title)+'</b>':'')+'<p>'+esc(a.text||'')+'</p></div></div>'})});
+      r[1].forEach(function(d){var m=d.data();if(m.on===false||m.pub===false||!(m.img||m.d))return;items.push({ts:m.ts||0,html:'<div class="nw">'+img(m.img)+'<div class="b"><div class="d">'+esc(dt(m.ts))+' · لحظة بارزة</div><p>'+esc(m.d||'')+'</p></div></div>'})});
+      items.sort(function(a,b){return b.ts-a.ts});
+      if(!items.length)return;
+      document.getElementById('nws').innerHTML=items.slice(0,20).map(function(x){return x.html}).join('');
+      document.getElementById('newsSec').hidden=false;
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
 </body>
 </html>

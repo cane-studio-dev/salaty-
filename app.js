@@ -580,7 +580,7 @@
         me = { role: 'student', name, phone, sid, cityId, wallet, pinHash, createdAt: Date.now() };
         SL.queue('users', phone, { name, phone, sid, pinHash, wallet, cityId, role: 'student', ts: Date.now() }, { merge: false });
       }
-      SL.me = me; SL.settings.cityId = cityId; SL.saveSettings(); if (parent && me.role === 'student') { SL.save('parent', parent); SL.queue('parents', me.sid, { sid: me.sid, name: me.name, phone: me.phone, parent, ts: Date.now() }, { merge: true }); } enter();
+      SL.me = me; SL.settings.cityId = cityId; SL.saveSettings(); try { const inv = SL.load('inv', ''); if (inv && me.role === 'student' && me.createdAt && inv !== me.sid) { SL.queue('invites', me.sid, { sid: me.sid, name: me.name, from: inv, ts: Date.now() }, { merge: false }); SL.save('inv', ''); } } catch (e) { } if (parent && me.role === 'student') { SL.save('parent', parent); SL.queue('parents', me.sid, { sid: me.sid, name: me.name, phone: me.phone, parent, ts: Date.now() }, { merge: true }); } enter();
       ui.toast(`أهلاً بك يا ${name.split(' ')[0]} 🤍`);
     } catch (e) { bad(typeof e === 'string' ? e : why(e)); el.disabled = false; el.textContent = old; }
   };
