@@ -87,8 +87,8 @@
     for (const d in M) {
       const { p, z, w } = M[d]; let any = false; const pk = FIVE.filter(x => p[x]);
       if (p.fajr) { fj.push(d); if (p.fajr.where === 'mosque' && !p.fajr.sus) fajrMosque++; } if (pk.length === 5) five.push(d); prayers += pk.length; pk.forEach(x => { if (p[x].where === 'mosque' && !p[x].sus) mosque++; }); if (pk.length) any = true;
-      for (const k in z) { const e = z[k] || {}; any = true; const c = k[0];
-        if (c === 't' && k[1] === '_') dhikr += e.n || 0; else if (k === 'q') pages += e.n || 0; else if (c === 'a' && k[1] === '_' && e.done) adhkar++; else if (k === 'u') duas += e.n || 0; else if (c === 'd' && k[1] === '_' && e.done) duas++;
+      for (const k in z) { const e = z[k] || {}; const c = k[0]; if (c === 'x' && k[1] === '_') continue; any = true;
+        if (c === 't' && k[1] === '_') { if (!e.bad) dhikr += e.n || 0; } else if (k === 'q') pages += e.n || 0; else if (c === 'a' && k[1] === '_' && e.done) adhkar++; else if (k === 'u') duas += e.n || 0; else if (c === 'd' && k[1] === '_' && e.done) duas++;
         else if (c === 'y' && k[1] === '_' && e.done) { if (e.grp === 's') sunan++; else good++; } else if (c === 'v' && k[1] === '_' && e.done) videos++; else if (c === 'c' && k[1] === '_' && e.done) chal++; }
       if (w) { wird++; any = true; } if (any) active++;
     }

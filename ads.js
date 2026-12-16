@@ -33,10 +33,14 @@
     let hold = false; ['pointerdown', 'touchstart'].forEach(ev => el.addEventListener(ev, () => { hold = true; }, { passive: true })); ['pointerup', 'touchend', 'pointercancel'].forEach(ev => el.addEventListener(ev, () => { setTimeout(() => { hold = false; }, 2500); }, { passive: true }));
     T.ints.push(setInterval(() => { if (hold || document.hidden || !document.body.contains(el)) return; const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; tr.scrollTo({ left: ((idx() + 1) % n) * tr.clientWidth, behavior: 'smooth' }); }, Math.max(2500, ms)));
   };
-  const bump = (id, k) => {
+  const bump = (id, k, si) => {
     if (!isStu()) return; const g = SL.load('spCnt', {}), key = 'ad' + id + '_' + k + '_' + day(); if (k === 'v' && g[key]) return; g[key] = 1; SL.save('spCnt', g);
-    const f = SL.load('spMine', {}), o = f[id] || { v: 0, c: 0 }; o[k]++; f[id] = o; SL.save('spMine', f);
-    SL.queue('spons_stat', id + '_' + SL.me.sid, { sp: id, sid: SL.me.sid, v: o.v, c: o.c, ts: Date.now() }, { merge: true });
+    const f = SL.load('spMine', {}), o = f[id] || { v: 0, c: 0 }; o[k]++; const now = Date.now(); o.f = o.f || now;
+    if (k === 'c' && si != null) { o.s = o.s || {}; o.s[si] = (o.s[si] || 0) + 1; o.lc = now; }
+    o.d = o.d || {}; const dd = o.d[day()] || [0, 0]; dd[k === 'v' ? 0 : 1]++; o.d[day()] = dd; Object.keys(o.d).sort().slice(0, -30).forEach(x => delete o.d[x]);
+    f[id] = o; SL.save('spMine', f);
+    const rec = { sp: id, sid: SL.me.sid, name: SL.me.name, v: o.v, c: o.c, ts: now, f: o.f, d: o.d }; if (o.s) rec.s = o.s; if (o.lc) rec.lc = o.lc;
+    SL.queue('spons_stat', id + '_' + SL.me.sid, rec, { merge: true });
   };
   const collect = (tab, slot) => ADS.filter(a => live(a, tab, slot)).sort((a, b) => (b.pri || 0) - (a.pri || 0) || (b.ts || 0) - (a.ts || 0)).flatMap(a => (a.slides || []).map((s, i) => Object.assign({ ad: a.id, i, closable: a.closable, iv: a.interval }, s))).slice(0, 8);
   const inject = tab => {
@@ -49,7 +53,7 @@
     });
   };
   SL.act.adHide = el => { const h = SL.load('adHide', {}); h[el.dataset.k] = Date.now(); SL.save('adHide', h); const s = el.closest('.adSl'); if (s) s.remove(); ui.toast('تم إخفاء الإعلان اليوم'); };
-  SL.act.adGo = el => { const ad = ADS.find(x => x.id === el.dataset.a), s = ad && (ad.slides || [])[+el.dataset.s]; if (!s || !safeUrl(s.url)) return; bump(ad.id, 'c'); window.open(s.url, '_blank', 'noopener'); };
+  SL.act.adGo = el => { const ad = ADS.find(x => x.id === el.dataset.a), s = ad && (ad.slides || [])[+el.dataset.s]; if (!s || !safeUrl(s.url)) return; bump(ad.id, 'c', +el.dataset.s); window.open(s.url, '_blank', 'noopener'); };
   const oldAR = SL.afterRender; SL.afterRender = tab => { if (oldAR) oldAR(tab); inject(tab); };
 
   let started = false;
@@ -120,8 +124,34 @@
       ${prev}
       <button class="btn" data-act="adSave">${F.id ? 'حفظ التعديل' : 'نشر الإعلان'}</button>${F.id ? '<button class="btn sm sec" data-act="adNew">إلغاء التعديل</button>' : ''}</div></div>
       <div class="card"><h3 style="margin:0 0 8px">الإعلانات (${N(L.length)})</h3>${L.length ? L.map(a => { const st = stat(a.id), s = state(a), ctr = st.v ? Math.round(st.c / st.v * 100) : 0; return `<div style="border-top:1px solid var(--border);padding:10px 0"><div class="row" style="gap:10px;align-items:center">${(a.slides || [])[0] ? `<img src="${a.slides[0].img}" alt="" style="width:92px;aspect-ratio:16/5;object-fit:cover;border-radius:8px">` : ''}<div class="grow"><b>${E(a.name)}</b> <span class="badge" style="background:${s[1]};color:#fff">${s[0]}</span><div class="small muted">${PL[a.place] || ''} · ${(a.pages || []).map(k => PAGES[k]).filter(Boolean).join('، ')} · ${N((a.slides || []).length)} صور${a.from || a.to ? ` · ${E(a.from || '…')} ← ${E(a.to || '…')}` : ''}</div><div class="small">👁️ <b class="num">${N(st.v)}</b> مشاهدة · 👆 <b class="num">${N(st.c)}</b> نقرة · <b class="num">${N(ctr)}٪</b> · 👤 ${N(st.u)} طالب</div></div></div>
-        <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm sec" data-act="adEdit" data-id="${a.id}">تعديل</button><button class="btn sm sec" data-act="adTog" data-id="${a.id}">${a.on === false ? '▶️ تشغيل' : '⏸ إيقاف'}</button><button class="btn sm bad" data-act="adDel" data-id="${a.id}">حذف</button></div></div>`; }).join('') : '<div class="empty">لا توجد إعلانات بعد</div>'}</div>`;
+        <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-act="adWho" data-id="${a.id}">👥 مين شاف ونقر</button><button class="btn sm sec" data-act="adEdit" data-id="${a.id}">تعديل</button><button class="btn sm sec" data-act="adTog" data-id="${a.id}">${a.on === false ? '▶️ تشغيل' : '⏸ إيقاف'}</button><button class="btn sm bad" data-act="adDel" data-id="${a.id}">حذف</button></div></div>`; }).join('') : '<div class="empty">لا توجد إعلانات بعد</div>'}</div>`;
   };
+
+  /* ---------- تفاصيل: مين شاف ومين نقر ---------- */
+  let WHO = { id: '', f: 'all' };
+  const stuName = sid => { const u = (SL.cache.users || []).find(x => x.sid === sid); return u ? u.name : ''; };
+  const ago = t => t ? SL.fmtShort(SL.dkey(new Date(t))) + ' ' + SL.fmtTime(t) : '—';
+  const whoSheet = () => {
+    const a = ADS.find(x => x.id === WHO.id); if (!a) return;
+    const R = (SL.cache.spStat || []).filter(r => r.sp === a.id).map(r => Object.assign({}, r, { nm: r.name || stuName(r.sid) || r.sid }));
+    const stu = (SL.cache.users || []).filter(u => u.role === 'student'), seen = new Set(R.map(r => r.sid)), none = stu.filter(u => !seen.has(u.sid));
+    const V = R.reduce((t, r) => t + (r.v || 0), 0), C = R.reduce((t, r) => t + (r.c || 0), 0);
+    const flt = { all: R, clk: R.filter(r => r.c > 0), noc: R.filter(r => !(r.c > 0)) };
+    const rows = WHO.f === 'none' ? none.map(u => `<div class="small" style="padding:6px 0;border-top:1px solid var(--border)">${E(u.name)} <span class="muted">— لم يشاهده</span></div>`).join('') : (flt[WHO.f] || R).slice().sort((x, y) => (y.c || 0) - (x.c || 0) || (y.ts || 0) - (x.ts || 0)).map(r => `<div style="padding:7px 0;border-top:1px solid var(--border)"><div class="row" style="gap:8px"><b class="grow">${E(r.nm)}</b>${r.c > 0 ? `<span class="badge ok">👆 ${N(r.c)}</span>` : '<span class="badge">👁️ فقط</span>'}</div><div class="small muted">شاهد في ${N(r.v || 0)} يوم · أول مشاهدة ${ago(r.f)} · آخر ظهور ${ago(r.ts)}${r.lc ? ' · آخر نقرة ' + ago(r.lc) : ''}</div></div>`).join('');
+    const days = {}; R.forEach(r => { for (const k in (r.d || {})) { const x = days[k] || (days[k] = [0, 0]); x[0] += r.d[k][0] || 0; x[1] += r.d[k][1] || 0; } });
+    const dk = Object.keys(days).sort().slice(-14), mx = Math.max(1, ...dk.map(k => days[k][0]));
+    const chart = dk.length ? `<div style="display:flex;align-items:flex-end;gap:4px;height:84px;margin:8px 0 2px">${dk.map(k => `<div style="flex:1;text-align:center" title="${k}"><div style="background:var(--accent);opacity:.85;border-radius:4px 4px 0 0;height:${Math.round(days[k][0] / mx * 64) + 2}px"></div>${days[k][1] ? `<div style="background:#d68910;height:${Math.min(14, 3 + days[k][1] * 3)}px;border-radius:0 0 4px 4px"></div>` : ''}</div>`).join('')}</div><div class="small muted">أزرق = مشاهدات · برتقالي = نقرات (آخر ${N(dk.length)} يوم)</div>` : '';
+    const sl = (a.slides || []).map((s, i) => ({ i, c: R.reduce((t, r) => t + ((r.s || {})[i] || 0), 0), s })).filter(x => x.s.url);
+    ui.sheet(`<h2 style="margin:0 0 4px">👥 ${E(a.name)}</h2>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin:8px 0"><div class="card" style="box-shadow:none;padding:8px;flex:1;text-align:center;min-width:70px"><b class="num">${N(R.length)}</b><div class="small muted">طالب شاف</div></div><div class="card" style="box-shadow:none;padding:8px;flex:1;text-align:center;min-width:70px"><b class="num">${N(flt.clk.length)}</b><div class="small muted">نقر</div></div><div class="card" style="box-shadow:none;padding:8px;flex:1;text-align:center;min-width:70px"><b class="num">${N(V ? Math.round(C / V * 100) : 0)}٪</b><div class="small muted">نسبة النقر</div></div><div class="card" style="box-shadow:none;padding:8px;flex:1;text-align:center;min-width:70px"><b class="num">${N(none.length)}</b><div class="small muted">لم يشاهد</div></div></div>
+      ${chart}${sl.length ? `<div class="small" style="margin:8px 0;line-height:1.9">${sl.map(x => `صورة ${N(x.i + 1)}${x.s.cta ? ' («' + E(x.s.cta) + '»)' : ''}: <b class="num">${N(x.c)}</b> نقرة`).join(' · ')}</div>` : ''}
+      <div class="chips" style="margin:8px 0">${[['all', 'الكل'], ['clk', '👆 نقروا'], ['noc', '👁️ شافوا ولم ينقروا'], ['none', '🚫 لم يشاهدوا']].map(c => `<button data-act="adWhoF" data-f="${c[0]}" class="${WHO.f === c[0] ? 'on' : ''}">${c[1]}</button>`).join('')}</div>
+      <div style="max-height:46vh;overflow:auto">${rows || '<div class="empty">لا أحد بعد</div>'}</div>
+      <div class="hint" style="margin-top:6px">«شاهد» = ظهر له الإعلان على شاشته (مرة كل يوم). المشاهدات القديمة قبل هذا التحديث بلا أسماء.</div>
+      <button class="btn sec block" style="margin-top:10px" data-act="closeSheet">إغلاق</button>`);
+  };
+  SL.act.adWho = el => { WHO = { id: el.dataset.id, f: 'all' }; whoSheet(); };
+  SL.act.adWhoF = el => { WHO.f = el.dataset.f; whoSheet(); };
   (SL.xTabs = SL.xTabs || []).push(['ads', '🖼️ إعلانات مصوّرة', tAds]);
   document.addEventListener('change', e => { if (e.target && /^ad(Fit|Pg_|I|P|Cl|On)/.test(e.target.id || '')) grab(); });
 })(window.SL);

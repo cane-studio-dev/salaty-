@@ -263,10 +263,10 @@
   SL.actSet = (key, entry) => { const o = actsLocal(), k = SL.dkey(); (o[k] = o[k] || {})[key] = entry; saveActs(o); clearTimeout(pushT); pushT = setTimeout(pushActs, 1500); };
   SL.markDua = text => {
     const sig = String(text).slice(0, 48), e = SL.actGet().u || { n: 0, l: [], ts: 0, g: 0 };
-    if (e.l.includes(sig)) return false; e.l = e.l.concat(sig).slice(-40); e.n = (e.n || 0) + 1; e.ts = Date.now(); SL.actSet('u', e); return true;
+    if (e.l.includes(sig)) return false; const w = String(text).trim().split(/\s+/).length; e.p = (e.p == null ? Math.min(e.n || 0, 5) * 3 : e.p) + (w >= 14 ? 2 : 1); e.l = e.l.concat(sig).slice(-40); e.n = (e.n || 0) + 1; e.ts = Date.now(); SL.actSet('u', e); return true;
   };
   const recordSet = c => {
-    const set = window.ADHKAR_DATA[SL.adTab], items = set.items, comp = items.filter((x, j) => (c[j] || 0) >= x.n).length, old = SL.actGet()['a_' + SL.adTab] || {};
+    const set = window.ADHKAR_DATA[SL.adTab], items = set.items, comp = items.filter((x, j) => (c[j] || 0) >= x.n && !(SL.integ && SL.integ.isBad('dh_' + SL.adTab + '_' + j))).length, old = SL.actGet()['a_' + SL.adTab] || {};
     SL.actSet('a_' + SL.adTab, { n: comp, g: items.length, ts: Date.now(), done: comp === items.length ? (old.done || Date.now()) : 0, title: set.name });
   };
   const allActs = () => {
@@ -316,27 +316,31 @@
   };
   const sduaCards = () => {
     const z = SL.actGet(), items = (SL.cache.dhikr || []).filter(x => x.kind === 'dua' && x.show !== false && x.text).slice(0, 3); if (!items.length) return '';
-    return items.map(x => { const e = z['d_' + x.id] || {}, done = !!e.done; return `<div class="card" style="padding:14px"><div class="row" style="margin-bottom:6px"><h3 class="grow" style="margin:0">🤲 ${E(x.title || 'دعاء من الإدارة')}</h3>${done ? `<span class="badge ok">✓ ${SL.fmtTime(e.done)}</span>` : ''}</div><div class="duaitem" style="margin:0 0 10px">${E(x.text)}</div>${done ? '' : `<button class="btn" data-act="sduaRead" data-id="${E(x.id)}">قرأته ✓</button>`}</div>`; }).join('');
+    SL._seenD = SL._seenD || {}; return items.map(x => { SL._seenD[x.id] = SL._seenD[x.id] || Date.now(); const e = z['d_' + x.id] || {}, done = !!e.done; return `<div class="card" style="padding:14px"><div class="row" style="margin-bottom:6px"><h3 class="grow" style="margin:0">🤲 ${E(x.title || 'دعاء من الإدارة')}</h3>${done ? `<span class="badge ok">✓ ${SL.fmtTime(e.done)}</span>` : ''}</div><div class="duaitem" style="margin:0 0 10px">${E(x.text)}</div>${done ? '' : `<button class="btn" data-act="sduaRead" data-id="${E(x.id)}">قرأته ✓</button>`}</div>`; }).join('');
   };
   SL._home = { dhikrBoard: (...a) => dhikrBoard(...a), quranCard: () => quranCard(), sduaCards: () => sduaCards() };
   SL.act.sduaRead = el => {
     const x = (SL.cache.dhikr || []).find(y => y.id === el.dataset.id); if (!x) return; const t = Date.now();
+    if (SL.integ) { const g = SL.integ.gate('sd', x.text, (SL._seenD || {})[x.id], 'd' + x.id, x.title || 'دعاء من الإدارة'); if (!g.ok) { ui.toast('⚠️ اقرأ الدعاء بتدبّر أولاً — انتظر ' + N(g.need) + ' ث ثم اضغط (لن تُحتسب نقاطه إن أسرعت)', 4200); return; } }
     SL.actSet('d_' + x.id, { n: 1, g: 1, ts: t, done: t, title: x.title || x.text.slice(0, 30) }); SL.markDua(x.text); SL.sound.play('wird'); ui.toast('تقبّل الله 🤍'); render(true);
   };
   SL.act.dhikrOpen = el => {
     const t = SL.dhikrTasks().find(x => x.id === el.dataset.id); if (!t) return; const key = 't_' + t.id; SL.sound.unlock();
     const cur = () => SL.actGet()[key] || { n: 0, g: t.g, ts: 0, done: 0, title: t.title };
-    const paint = () => { const e = cur(); $('#tBtn').style.setProperty('--p', Math.min(100, e.n / t.g * 100) + '%'); $('#tN').textContent = N(e.n); $('#tSub').innerHTML = e.done ? `<span class="badge ok">✓ أتممت ${N(t.g)} — تقبّل الله</span>` : `المتبقي ${N(Math.max(0, t.g - e.n))}`; };
+    const paint = () => { const e = cur(); $('#tBtn').style.setProperty('--p', Math.min(100, e.n / t.g * 100) + '%'); $('#tN').textContent = N(e.n); $('#tSub').innerHTML = e.bad ? '<span class="badge" style="background:#c0392b;color:#fff">⚠️ أُنجز بسرعة — لا نقاط (اضغط تصفير وأعد بتمهّل)</span>' : e.done ? `<span class="badge ok">✓ أتممت ${N(t.g)} — تقبّل الله</span>` : `المتبقي ${N(Math.max(0, t.g - e.n))}`; };
     ui.sheet(`<div class="center"><div style="font-size:30px">${t.icon}</div><h2 style="margin:4px 0 2px;font-size:19px;line-height:1.6">${E(t.title)}</h2>${t.text ? `<div class="duaitem" style="margin:8px 0;text-align:center">${E(t.text)}</div>` : ''}${t.v ? `<div class="small muted" style="line-height:1.8;margin:6px 0 4px">✨ ${E(t.v)}</div>` : ''}
       <button class="tbtn" id="tBtn" aria-label="عدّ"><b id="tN">٠</b><small>/ ${N(t.g)}</small></button><div class="muted small" id="tSub" style="min-height:26px"></div>
       <div class="row" style="margin-top:12px"><button class="btn sec grow" id="tReset">تصفير</button><button class="btn grow" id="tClose">تم</button></div></div>`);
     SL._onClose = () => render(true); paint();
+    const openT = Date.now(), txt = t.text || t.title;
     $('#tBtn').onclick = () => {
-      const e = cur(); e.n++; e.g = t.g; e.title = t.title; e.ts = Date.now();
-      if (!e.done && e.n >= t.g) { e.done = e.ts; SL.actSet(key, e); paint(); SL.sound.play('wird'); ui.sparkle($('#tBtn')); if (navigator.vibrate) navigator.vibrate([60, 40, 60]); }
+      const e = cur(), was = !!e.done; e.n++; e.g = t.g; e.title = t.title; e.ts = Date.now();
+      const ck = SL.integ && !was ? SL.integ.tap(key, txt, openT) : { fast: false, cf: 0 };
+      if (ck.fast && ck.cf >= 2) SL.integ.warn();
+      if (!e.done && e.n >= t.g) { e.done = e.ts; if (SL.integ && SL.integ.finish(key, { title: t.title, text: txt, g: t.g, kind: 't' }).bad) { e.bad = 1; ui.toast('⚠️ أُنجز الذكر بسرعة كبيرة — لن تُحتسب نقاطه. أعد بتمهّل لتأخذ نقاطك', 5000); } SL.actSet(key, e); paint(); SL.sound.play('wird'); ui.sparkle($('#tBtn')); if (navigator.vibrate) navigator.vibrate([60, 40, 60]); }
       else { SL.actSet(key, e); paint(); SL.sound.play('tick'); if (navigator.vibrate) navigator.vibrate(12); }
     };
-    $('#tReset').onclick = () => { SL.actSet(key, { n: 0, g: t.g, ts: Date.now(), done: 0, title: t.title }); paint(); };
+    $('#tReset').onclick = () => { if (SL.integ) SL.integ.reset(key); SL.actSet(key, { n: 0, g: t.g, ts: Date.now(), done: 0, title: t.title }); paint(); };
     $('#tClose').onclick = () => { ui.close(); pushActs(); };
   };
 
@@ -356,7 +360,7 @@
     const keep = () => { if (!SL.demo) { ptr[key] = i % pool.length; SL.save('duaIdx', ptr); } }; keep();
     const first = me.name.split(' ')[0];
     const draw = () => {
-      const d = pool[i % pool.length]; SL.markDua(d.t);
+      const d = pool[i % pool.length]; clearTimeout(SL._dwT); SL._dwT = setTimeout(() => { const x = $('.dua .tx'); if (x && x.textContent === d.t && SL.markDua(d.t)) ui.toast('✓ سُجّل الدعاء في نشاطك', 2200); }, SL.integ ? SL.integ.need1(d.t) : 3000);
       ui.sheet(`<div class="dua"><div class="ok">تقبّل الله منك صلاة ${st.name} يا ${E(first)} 🤍</div><div class="cat">${E(d.cat)}</div><div class="tx">${E(d.t)}</div></div>
         <div class="row" style="margin-top:14px"><button class="btn grow" id="dNext">دعاء آخر 🔄</button><button class="btn sec" id="dCopy">نسخ</button></div>
         <div class="row" style="margin-top:10px"><button class="btn sec grow" id="dLib">مكتبة الأدعية</button><button class="btn sec grow" id="dClose">إغلاق</button></div>`);
@@ -374,14 +378,16 @@
     return items.slice(0, 80).map((x, i) => `<div class="duaitem">${E(x.t)}<div class="row" style="margin-top:6px;font-family:Tajawal"><span class="small muted grow">${E(x.c)}</span><button class="btn sm" data-act="duaRead" data-i="${i}">قرأته ✓</button><button class="btn sm sec" data-act="copyDua" data-i="${i}">نسخ</button></div></div>`).join('') + (items.length > 80 ? `<div class="empty">يظهر أول ٨٠ دعاء — استخدم البحث أو الأقسام لتصفية أدق (${N(items.length)} دعاء)</div>` : '');
   };
   SL.pages.duas = () => {
-    const total = allCats().reduce((a, c) => a + c.items.length, 0);
+    SL._duaT0 = Date.now(); const total = allCats().reduce((a, c) => a + c.items.length, 0);
     return `<div class="card"><h2>🤲 مكتبة الأدعية</h2><div class="muted small" style="margin-bottom:10px">${N(total)} دعاء بدون إنترنت</div>
       <input type="text" id="duaQ" placeholder="ابحث في الأدعية…" value="${E(SL.duaQ)}">
       <div class="chips" style="margin-top:10px"><button data-act="duaCat" data-c="all" class="${SL.duaCat === 'all' ? 'on' : ''}">الكل</button>${allCats().map(c => `<button data-act="duaCat" data-c="${c.id}" class="${SL.duaCat === c.id ? 'on' : ''}">${c.icon} ${c.name.split('—')[0].trim()}</button>`).join('')}</div></div>
       <div class="col" id="duaList">${duaList()}</div>`;
   };
   SL.act.duaCat = el => { SL.duaCat = el.dataset.c; render(); };
-  SL.act.duaRead = el => { const it = $$('#duaList .duaitem')[+el.dataset.i]; if (!it) return; const ok = SL.markDua(it.firstChild.textContent); el.textContent = '✓ قُرئ'; el.disabled = true; SL.sound.play('tick'); ui.toast(ok ? 'سُجّل في نشاطك اليوم ✓' : 'سبق أن سجّلته اليوم'); };
+  SL.act.duaRead = el => { const it = $$('#duaList .duaitem')[+el.dataset.i]; if (!it) return; const tx = it.firstChild.textContent;
+    if (SL.integ) { const g = SL.integ.gate('lib', tx, SL._duaT0, 'u' + SL.integ.words(tx) + '_' + tx.length, tx.slice(0, 40)); if (!g.ok) { ui.toast('⚠️ تمهّل واقرأ الدعاء أولاً — انتظر ' + N(g.need) + ' ث ثم اضغط (الضغط السريع لا يُحتسب)', 4200); try { if (navigator.vibrate) navigator.vibrate([80, 60, 80]); } catch (e) { } return; } }
+    const ok = SL.markDua(tx); el.textContent = '✓ قُرئ'; el.disabled = true; SL.sound.play('tick'); ui.toast(ok ? 'سُجّل في نشاطك اليوم ✓' : 'سبق أن سجّلته اليوم'); };
   SL.act.copyDua = el => { const items = $$('#duaList .duaitem'); const it = items[+el.dataset.i]; if (it) ui.copy(it.firstChild.textContent); };
 
   /* ---------- الأذكار ---------- */
@@ -389,6 +395,7 @@
   const adGet = () => { const a = SL.load('adhkar', {}); const k = SL.dkey(); if (!a[k]) { for (const x in a) if (x !== k) delete a[x]; a[k] = {}; } return { a, k }; };
   SL.pages.adhkar = () => {
     const D = window.ADHKAR_DATA, { a, k } = adGet(), cur = D[SL.adTab], c = (a[k][SL.adTab] || {});
+    SL._adT0 = Date.now(); SL._adLast = 0;
     return dhikrBoard('📿 تسبيح اليوم') + `<div class="card"><h2>📿 الأذكار</h2><div class="tabs">${Object.keys(D).map(t => `<button data-act="adTab" data-t="${t}" class="${SL.adTab === t ? 'on' : ''}">${D[t].icon} ${D[t].name}</button>`).join('')}</div>
       <div class="hint" style="margin-top:8px">اضغط على الذكر للعدّ. يُحفظ تقدّمك اليوم على هاتفك.</div></div>
       <div class="col">${cur.items.map((it, i) => { const n = c[i] || 0, p = Math.min(100, n / it.n * 100); return `<div class="dh ${n >= it.n ? 'done' : ''}" data-act="dh" data-i="${i}"><div class="tx">${E(it.t)}</div><div class="ct" style="--p:${p}%"><b class="num">${N(Math.min(n, it.n))}/${N(it.n)}</b></div></div>`; }).join('')}</div>
@@ -398,11 +405,15 @@
   SL.act.dh = el => {
     const i = +el.dataset.i, it = window.ADHKAR_DATA[SL.adTab].items[i], { a, k } = adGet();
     const c = a[k][SL.adTab] || (a[k][SL.adTab] = {}); if ((c[i] || 0) >= it.n) return;
-    c[i] = (c[i] || 0) + 1; SL.save('adhkar', a); recordSet(c); SL.sound.play('tick');
+    const ik = 'dh_' + SL.adTab + '_' + i, ck = SL.integ ? SL.integ.tap(ik, it.t, Math.max(SL._adLast || 0, SL._adT0 || 0)) : { fast: false, cf: 0 }; SL._adLast = Date.now();
+    c[i] = (c[i] || 0) + 1; SL.save('adhkar', a); SL.sound.play('tick');
+    if (ck.fast && (ck.cf >= 2 || it.n === 1)) SL.integ.warn(it.n === 1 ? '⚠️ هذا الذكر يحتاج قراءة أطول — الإسراع لن يحتسب لك نقاطه' : '');
+    if (c[i] >= it.n && SL.integ && SL.integ.finish(ik, { title: it.t.slice(0, 40), text: it.t, g: it.n, kind: 'a' }).bad) ui.toast('⚠️ أُنجز هذا الذكر بسرعة — لن تُحتسب نقاطه', 4500);
+    recordSet(c);
     const n = c[i], ct = $('.ct', el); ct.style.setProperty('--p', Math.min(100, n / it.n * 100) + '%'); $('b', ct).textContent = N(n + '/' + it.n);
     if (n >= it.n) { el.classList.add('done'); if (navigator.vibrate) navigator.vibrate(40); const all = window.ADHKAR_DATA[SL.adTab].items.every((x, j) => (c[j] || 0) >= x.n); if (all) { SL.sound.play('wird'); ui.sparkle(el); ui.toast('ما شاء الله، أتممت ' + window.ADHKAR_DATA[SL.adTab].name + ' 🤍'); } }
   };
-  SL.act.adReset = () => { const { a, k } = adGet(); a[k][SL.adTab] = {}; SL.save('adhkar', a); recordSet({}); render(); };
+  SL.act.adReset = () => { if (SL.integ) SL.integ.reset('dh_' + SL.adTab + '_'); const { a, k } = adGet(); a[k][SL.adTab] = {}; SL.save('adhkar', a); recordSet({}); render(); };
 
   /* ---------- الورد ---------- */
   SL.pages.wird = () => {

@@ -162,10 +162,10 @@ window.SL = window.SL || {};
   /* نقاط باقي الأنشطة: التسبيح/الأذكار/الأدعية/الورد */
   SL.WIRD_PTS = 10;
   SL.actPts = (key, e) => {
-    if (!e) return 0; const g = e.g || 1, n = e.n || 0, k = key.charAt(0);
+    if (!e || e.bad) return 0; const g = e.g || 1, n = e.n || 0, k = key.charAt(0);
     if (k === 't') return e.done ? 10 : Math.floor(10 * Math.min(1, n / g));
     if (k === 'a') { const m = /^a_(sabah|masaa|salah)$/.test(key) ? 10 : 3; return e.done ? m : Math.floor(m * Math.min(1, n / g)); }
-    if (k === 'u') return Math.min(n, 5) * 3;
+    if (k === 'u') return e.p != null ? Math.min(e.p, 20) : Math.min(n, 5) * 3;
     if (k === 'q') return Math.min(n, 10);
     if (k === 'd') return e.done ? 6 : 0;
     if (k === 'k') return e.ok ? 5 : 1;
@@ -181,7 +181,7 @@ window.SL = window.SL || {};
     const vSeen = {}; const mk = (sid, name) => m[sid] || (m[sid] = { sid, name, pts: 0, cnt: 0, mosque: 0, delaySum: 0, first: Infinity, dh: 0, ad: 0, du: 0, wd: 0, qr: 0 });
     for (const id in acts) {
       const d = acts[id]; if (!d || !d.date || d.date < from || d.date > to) continue; const s = mk(d.sid, d.name); let gp = 0;
-      for (const k in (d.z || {})) { const e = d.z[k]; if (k[0] === 'g' && k[1] === '_') { gp += SL.actPts('g', e); continue; } if (k[0] === 'v') { const vk = d.sid + '|' + k; if (vSeen[vk]) continue; vSeen[vk] = 1; } s.pts += SL.actPts(k, e); if (k[0] === 't' && e.done) s.dh++; if (k[0] === 'a' && e.done) s.ad++; if (k[0] === 'u') s.du += e.n || 0; if (k === 'q') s.qr += e.n || 0; }
+      for (const k in (d.z || {})) { const e = d.z[k]; if (k[0] === 'g' && k[1] === '_') { gp += SL.actPts('g', e); continue; } if (k[0] === 'v') { const vk = d.sid + '|' + k; if (vSeen[vk]) continue; vSeen[vk] = 1; } s.pts += SL.actPts(k, e); if (k[0] === 't' && e.done && !e.bad) s.dh++; if (k[0] === 'a' && e.done && !e.bad) s.ad++; if (k[0] === 'u') s.du += e.n || 0; if (k === 'q') s.qr += e.n || 0; }
       s.pts += Math.min(15, gp);
     }
     for (const id in wirds) { const d = wirds[id]; if (!d || !d.date || d.date < from || d.date > to) continue; const s = mk(d.sid, d.name); s.wd++; s.pts += SL.WIRD_PTS; }
