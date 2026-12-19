@@ -279,6 +279,7 @@
     if (me && me.sid && !SL.demo && !isStaff()) { const wd = SL.load('wirdDone', {}); for (const k in wd) d[`${me.sid}_${k}`] = { sid: me.sid, name: me.name, date: k, ts: wd[k] }; }
     return d;
   };
+  SL._D = { days: allDays, acts: allActs, wird: allWird };
 
   SL.allDays = allDays; SL.allActs = allActs; SL.allWird = allWird;
   const DHIKR_DEFAULT = [

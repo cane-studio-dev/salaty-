@@ -1,0 +1,29 @@
+name: إرسال إشعار
+on:
+  workflow_dispatch:
+    inputs:
+      title: { description: 'العنوان', required: true, default: 'صلاتي 🕌' }
+      body:  { description: 'النص (يبدأ تلقائياً بـ «فريق … يذكّركم»)', required: true }
+      image: { description: 'رابط صورة https (اختياري)', required: false }
+      go:    { description: 'القسم (home/worship/adhkar/wird/world/honor/messages/moments/ai)', required: false, default: 'home' }
+      to:    { description: 'nw = من فعّل أخبار الإدارة، all = الجميع', required: false, default: 'nw' }
+permissions: {}
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/remind.js
+        env:
+          MODE: manual
+          ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
+          ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
+          TEAM_NAME: ${{ vars.TEAM_NAME }}
+          TITLE: ${{ github.event.inputs.title }}
+          BODY: ${{ github.event.inputs.body }}
+          IMAGE: ${{ github.event.inputs.image }}
+          GO: ${{ github.event.inputs.go }}
+          TO: ${{ github.event.inputs.to }}
