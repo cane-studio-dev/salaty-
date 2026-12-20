@@ -106,15 +106,30 @@ ${TONES[t] || TONES.friendly}
     try { const d = await SL.getOnce(SL.fs().collection('settings').doc('ai')); const x = d.exists ? d.data() : {}; const v = { key: x.key || '', model: x.model || 'gemini-2.5-flash', on: x.on !== false, n: x.n || 0, img: x.img || 0, t: Date.now() }; SL.save('aiCfg', v); return v; }
     catch (e) { return c || { key: '', model: 'gemini-2.5-flash', on: false, n: 0, img: 0, t: 0 }; }
   };
-  const gem = async (cfg, system, contents, extra) => {
+  const gem0 = async (cfg, system, contents, extra) => {
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 30000);
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model || 'gemini-2.5-flash')}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key }, body: JSON.stringify(Object.assign({ system_instruction: { parts: [{ text: system }] }, contents, generationConfig: { temperature: 0.7, maxOutputTokens: 900 } }, extra || {})), signal: ctl.signal });
       if (r.status === 429) throw { code: 'busy' }; if (r.status >= 500) throw { code: 'busy' };
-      if (r.status === 400 || r.status === 401 || r.status === 403 || r.status === 404) { const t = await r.text().catch(() => ''); throw { code: /API key|API_KEY|permission|PERMISSION|not found|NOT_FOUND/.test(t) ? 'key' : 'bad', info: t.slice(0, 160) }; }
+      if (r.status === 400 || r.status === 401 || r.status === 403 || r.status === 404) { const t = await r.text().catch(() => ''); throw { code: r.status === 404 || /API key|API_KEY|permission|PERMISSION|not found|NOT_FOUND/.test(t) ? 'key' : 'bad', info: t.slice(0, 160) }; }
       const j = await r.json(); if (j.promptFeedback && j.promptFeedback.blockReason) throw { code: 'bad' };
       const t = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('').trim(); if (!t) throw { code: 'bad' }; return t;
     } catch (e) { if (e && e.name === 'AbortError') throw { code: 'busy' }; throw e; } finally { clearTimeout(to); }
+  };
+  const pickModel = async cfg => {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': cfg.key } }); if (!r.ok) return '';
+    const j = await r.json(); const ok = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => String(m.name || '').replace('models/', '')).filter(n => /^gemini-/.test(n) && !/(preview|exp|image|tts|audio|live|embed|thinking|vision|robotics|computer|lite)/.test(n));
+    const sc = n => { const v = (n.match(/(\d+(?:\.\d+)?)/) || [0, 0])[1]; return (/flash/.test(n) ? 1000 : 0) + parseFloat(v) * 10 - (/latest/.test(n) ? 5 : 0); };
+    ok.sort((a, b) => sc(b) - sc(a)); return ok[0] || '';
+  };
+  const gem = async (cfg, system, contents, extra) => {
+    try { return await gem0(cfg, system, contents, extra); }
+    catch (e) {
+      if (e && e.code === 'key' && /not found|NOT_FOUND|no longer|not supported/i.test(e.info || '')) {
+        const m = await pickModel(cfg).catch(() => ''); if (m && m !== cfg.model) { const t = await gem0(Object.assign({}, cfg, { model: m }), system, contents, extra); cfg.model = m; const c = SL.load('aiCfg', null); if (c) { c.model = m; SL.save('aiCfg', c); } const mi = document.getElementById('aiM'); if (mi) mi.value = m; if (ACF) ACF.model = m; return t; }
+      }
+      throw e;
+    }
   };
   const callAI = async b => {
     const cfg = await loadCfg(); if (!cfg.key || !cfg.on) throw { code: 'off' };
@@ -170,7 +185,7 @@ ${TONES[t] || TONES.friendly}
   const tAi = () => {
     if (!ACF) { ACF = SL.load('aiCfg', null) || { key: '', model: 'gemini-2.5-flash', on: true, n: 0, img: 0 }; loadCfg(true).then(c => { ACF = c; if (SL.tab === 'admin' && SL.aTab === 'aicfg') SL.render(true); }); }
     const c = ACF;
-    return `<div class="card"><h3 style="margin:0 0 6px">🤖 إعدادات AI صلاتي <small class="muted">(v1.36.2)</small></h3>
+    return `<div class="card"><h3 style="margin:0 0 6px">🤖 إعدادات AI صلاتي <small class="muted">(v1.36.3)</small></h3>
       <div class="small muted" style="line-height:1.9">ضع مفتاح Gemini هنا وسيعمل المساعد فوراً لكل الطلاب. المفتاح يُحفظ في إعدادات التطبيق ويقرأه التطبيق من الجهاز، فاستخدم مفتاحاً مجانياً (بدون بطاقة) وقيّده بموقعك كما يلي.</div>
       <label class="f">مفتاح Gemini API<input id="aiK" type="password" dir="ltr" autocomplete="off" value="${E(c.key)}" placeholder="AIza..."></label>
       <label class="f">اسم النموذج<input id="aiM" dir="ltr" value="${E(c.model || 'gemini-2.5-flash')}"></label>
@@ -181,7 +196,7 @@ ${TONES[t] || TONES.friendly}
   };
   const grabA = () => ({ key: (($('#aiK') || {}).value || '').replace(/\s+/g, ''), model: ($('#aiM') || {}).value.trim() || 'gemini-2.5-flash', n: Math.max(1, Math.min(50, +($('#aiN') || {}).value || 8)), img: Math.max(0, Math.min(20, +($('#aiI') || {}).value || 2)), on: !!($('#aiOn') || {}).checked });
   SL.act.aiSave = () => { const v = grabA(); if (v.key && v.key.length < 20) return ui.toast('المفتاح قصير — انسخه كاملاً', 4000); ACF = Object.assign({}, v, { t: Date.now() }); SL.save('aiCfg', ACF); SL.queue('settings', 'ai', Object.assign({}, v, { ts: Date.now() }), { merge: true }); ui.toast('تم الحفظ ✓ يعمل للطلاب خلال دقائق'); };
-  SL.act.aiTest = async () => { const v = grabA(); if (!v.key) return ui.toast('اكتب المفتاح أولاً'); ui.toast('جارٍ الاختبار…', 1500); try { const t = await gem(v, 'أجب بكلمة واحدة.', [{ role: 'user', parts: [{ text: 'قل: تمام' }] }]); ui.toast('✅ المفتاح يعمل — الرد: ' + t.slice(0, 30), 4500); } catch (e) { ui.toast(e && e.code === 'key' ? '❌ ' + (/not found|NOT_FOUND/i.test(e.info || '') ? 'اسم النموذج غير صحيح — جرّب gemini-2.5-flash أو gemini-flash-latest' : /expired/i.test(e.info || '') ? 'المفتاح منتهي' : 'المفتاح مرفوض من جوجل') + ' | ' + String(e.info || '').replace(/\s+/g, ' ').slice(0, 110) : e && e.code === 'busy' ? '⚠️ المفتاح سليم لكن الخدمة مشغولة/وصلت للحد' : '❌ فشل الاختبار', 5000); } };
+  SL.act.aiTest = async () => { const v = grabA(); if (!v.key) return ui.toast('اكتب المفتاح أولاً'); ui.toast('جارٍ الاختبار…', 1500); try { const t = await gem(v, 'أجب بكلمة واحدة.', [{ role: 'user', parts: [{ text: 'قل: تمام' }] }]); ui.toast('✅ المفتاح يعمل — الرد: ' + t.slice(0, 30), 4500); } catch (e) { ui.toast(e && e.code === 'key' ? '❌ ' + (/not found|NOT_FOUND/i.test(e.info || '') ? 'اسم النموذج غير صحيح — جرّب gemini-flash-latest' : /expired/i.test(e.info || '') ? 'المفتاح منتهي' : 'المفتاح مرفوض من جوجل') + ' | ' + String(e.info || '').replace(/\s+/g, ' ').slice(0, 110) : e && e.code === 'busy' ? '⚠️ المفتاح سليم لكن الخدمة مشغولة/وصلت للحد' : '❌ فشل الاختبار', 5000); } };
   (SL.xTabs = SL.xTabs || []).push(['aicfg', '🤖 إعدادات AI', tAi]);
 
   /* ---------- مدخل من الرئيسية ---------- */
