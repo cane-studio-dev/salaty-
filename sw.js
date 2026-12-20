@@ -1,5 +1,5 @@
 /* صلاتي — Service Worker: يخزّن التطبيق كاملاً ليعمل بدون إنترنت */
-const VER = 'salaty-v1.36.0';
+const VER = 'salaty-v1.36.1';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './style.css',
   './config.js', './duas.js', './core.js', './sync.js', './app.js', './admin.js', './mushaf.js', './extras.js', './amal.js', './videos.js', './support.js', './honors.js', './sahaba.js', './world.js', './kit.js', './book.js', './office.js', './survey.js', './about.html', './sponsors.js', './autowird.js', './tools.js', './moments.js', './ban.js', './looks.js', './appfeel.js', './maint.js', './aref-ruqaa-arabic-700-normal.woff2', './adhkar2.js', './adhkar3.js', './games-data.js', './games.js', './ruqyah.js', './worship.js', './islam-data.js', './islamic.js', './prayerfix.js', './parents.js', './privacy.js', './analytics.js', './integrity.js', './ai-data.js', './ai.js', './ads.js', './invite.js', './firebase-storage-compat.js', './quran.js', './boot.js',
