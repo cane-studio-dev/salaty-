@@ -65,6 +65,29 @@
     D.kb.forEach(e => { let s = 0; e.k.forEach(k => { const nk = norm(k); if (nq.includes(nk)) s += nk.length; }); if (s > bs) { bs = s; best = e; } });
     return bs >= 4 && /كيف|ازاي|فين|اين|ايه|شرح|اشرح|يعني|طريقه|اعمل|استخدم|اتسجل|اسجل|اعرف|اغير|افعل|ينفع|الغي|اوقف/.test(nq) ? best : null;
   };
+  /* سجل الأسئلة للإدارة (مراجعة وأمان) — كتابة صغيرة لكل سؤال */
+  const logQ = (q, src, a) => { try { const m = me() || {}; if (SL.demo || !q) return; SL.queue('aiLogs', 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), { sid: m.sid || '', name: String(m.name || '').slice(0, 40), q: String(q).slice(0, 300), src, a: String(a || '').slice(0, 160), ts: Date.now() }, { merge: false }); } catch (e) {}
+  };
+  const FAQ = () => window.AI_FAQ || { bad: [], badA: [], q: [] };
+  const faqFind = (q, loose) => {
+    const nq = norm(q), P = ' ' + nq, wc = nq.split(' ').length; if (!loose && wc > 10) return null;
+    let best = null, bs = 0;
+    FAQ().q.forEach(e => { let s = 0; e[0].forEach(k => { const nk = norm(k); if (nk.length >= 3 && P.includes(' ' + nk)) s += nk.length; }); if (s > bs) { bs = s; best = e; } });
+    if (!loose) { D.kb.forEach(e => { let s = 0; e.k.forEach(k => { const nk = norm(k); if (P.includes(' ' + nk)) s += nk.length; }); if (s > bs + 2 && s >= 8) { bs = s; best = [0, e.a]; } }); }
+    return bs >= (loose ? 3 : 4) ? { a: best[1], f: !!best[2] } : null;
+  };
+  const faq2Find = (q, loose) => {
+    const L = window.AI_FAQ2 || []; if (!L.length) return null;
+    const nq = norm(q), P = ' ' + nq + ' ', toks = nq.split(' '), wc = toks.length, st = w => w.replace(/^ال/, '');
+    const set = []; toks.forEach(t => { t = st(t); set.push(t); if (t.length > 3 && /^[وبلفك]/.test(t)) set.push(st(t.slice(1))); });
+    const hit = alt => { const na = norm(alt); if (!na) return 0; if (na.includes(' ')) return nq.includes(na) ? na.length : 0; const sa = st(na); return set.some(t => t === sa || (sa.length >= 3 && t.startsWith(sa))) ? sa.length : 0; };
+    let best = null, bs = 0;
+    L.forEach(e => { const gs = e[0]; if (gs.length === 1 && wc > (loose ? 8 : 5)) return; let tot = 0; for (const g of gs) { let m = 0; g.split('|').forEach(a => { const h = hit(a); if (h > m) m = h; }); if (!m) return; tot += m; } const sc = gs.length * 10 + tot; if (sc > bs) { bs = sc; best = e; } });
+    if (!best) return null; const a = Array.isArray(best[1]) ? best[1][Math.floor(Math.random() * best[1].length)] : best[1];
+    return { a, f: !!best[2] };
+  };
+  const isBad = q => { const nq = norm(q), w = nq.split(' '); return FAQ().bad.map(norm).some(b => b.includes(' ') ? nq.includes(b) : ((w.length <= 3 && w.includes(b)) || new RegExp('(^| )(يا|انت|ي) ?' + b + '( |$)').test(nq))); };
+  const badReply = () => { const a = FAQ().badA; return a[Math.floor(Math.random() * a.length)] || 'الكلام الطيب صدقة 🌿'; };
   const isRep = q => /تقرير|تقدمي|مستواي|التزامي|حالتي|اخباري انا|حاسس اني/.test(norm(q));
   const isTop = q => /احسن|افضل|اول ناس|المتصدر|المتفاعل|الملتزم|نجوم|لوحه الشرف|الاوائل/.test(norm(q)) && /ناس|طلاب|اشبال|متفاعل|ملتزم|متصدر|نجوم|شرف|اوائل/.test(norm(q));
   const FOLLOW = /^(طيب|و|يعني|ليه|لماذا|كمان|وايه|ده|دي|هو|هي|اشرح اكتر|زياده|اكمل|تمام)\b/;
@@ -149,25 +172,28 @@ ${TONES[t] || TONES.friendly}
     const shown = news ? '📰 أخبار اليوم' : text; addMsg({ r: 'u', t: shown || '📷 صورة', img: img || '' });
     const input = $('#aiIn'); if (input) input.value = '';
     if (!img && !news) { /* ردود محلية مجانية */
-      if (isRep(text)) return addMsg({ r: 'm', t: report() });
-      if (isTop(text)) return addMsg({ r: 'm', t: top() });
-      const kb = kbFind(text); if (kb) return addMsg({ r: 'm', t: kb.a });
+      if (isBad(text)) { logQ(text, 'bad', ''); return addMsg({ r: 'm', t: badReply() }); }
+      if (isRep(text)) { logQ(text, 'local', 'تقرير'); return addMsg({ r: 'm', t: report() }); }
+      if (isTop(text)) { logQ(text, 'local', 'لوحة الشرف'); return addMsg({ r: 'm', t: top() }); }
+      const kb = kbFind(text); if (kb) { logQ(text, 'kb', kb.a); return addMsg({ r: 'm', t: kb.a }); }
       if (/اقسام التطبيق|اقسام صلاتي|ايه الموجود|اشرح.*التطبيق|مميزات التطبيق/.test(norm(text))) return addMsg({ r: 'm', t: '📱 **أقسام صلاتي**\n- 🏠 الرئيسية: الصلوات والتسبيح والأدوات\n- 🌙 العبادة: الأذكار والرقية وأعمالي\n- 📖 الورد والمصحف\n- 🤲 مكتبة الأدعية\n- 🎯 التحديات والألعاب\n- 🏆 لوحة الشرف وملفي\n- 💬 الرسائل واللحظات\n- ⚙️ الإعدادات (المدينة، الخصوصية، تنبيهاتي)\n\nاسألني عن أي قسم وأشرحه لك بالتفصيل.' });
+      const fq = faqFind(text) || faq2Find(text); if (fq) { logQ(text, 'faq', fq.a); return addMsg({ r: 'm', t: fq.a, f: fq.f }); }
       const c = selfC(text) ? cGet(text) : null; if (c) return addMsg({ r: 'm', t: c.a, f: c.f });
     }
     if (news) { const nc = SL.load('aiNews', null); if (nc && Date.now() - nc.t < 36e5) return addMsg({ r: 'm', t: nc.a }); }
-    const l = left(); if (l.n <= 0) return addMsg({ r: 'm', t: `وصلتَ للحد اليومي (${N(LIM().n)} رسائل) 🌙 رصيدك يتجدد تلقائياً بعد ${resetTxt()} (لا يتراكم). في الأثناء استخدم «تقريري» و«أحسن الناس» و«شرح التطبيق» — بلا حد.` });
+    const fb = () => { const f = !img && !news ? (faqFind(text, true) || faq2Find(text, true)) : null; return f ? { r: 'm', t: f.a + '\n\n_(إجابة جاهزة من التطبيق)_', f: f.f } : null; };
+    const l = left(); if (l.n <= 0) { const f = fb(); if (f) return addMsg(f); } if (l.n <= 0) return addMsg({ r: 'm', t: `وصلتَ للحد اليومي (${N(LIM().n)} رسائل) 🌙 رصيدك يتجدد تلقائياً بعد ${resetTxt()} (لا يتراكم). في الأثناء استخدم «تقريري» و«أحسن الناس» و«شرح التطبيق» — بلا حد.` });
     if (img && l.img <= 0) return addMsg({ r: 'm', t: `انتهى رصيد الصور اليوم (${N(LIM().img)} صور) — يتجدد بعد ${resetTxt()}. يمكنك كتابة سؤالك نصاً.` });
     busy = true; typing(true);
     try {
       const hist = chat.slice(-8, -1).filter(m => !m.h).map(m => ({ r: m.r, t: String(m.t).slice(0, 500) }));
       const j = await callAI({ mode: news ? 'news' : 'chat', tone, q: text, hist: news || selfC(text) ? [] : hist, img: img || undefined, name: (me() || {}).name ? String((me().name || '').split(' ')[0]) : '' });
-      use(!!img); typing(false);
+      use(!!img); typing(false); logQ(text || (news ? '📰 أخبار' : '📷 صورة'), news ? 'news' : img ? 'ai-img' : 'ai', j.text);
       const fatwa = !!j.fatwa || FQ.test(norm(text));
       if (news) SL.save('aiNews', { a: j.text, t: Date.now() });
       addMsg({ r: 'm', t: j.text, f: fatwa });
       if (!img && !news && selfC(text)) cPut(text, j.text, fatwa);
-    } catch (e) { typing(false); addMsg({ r: 'm', t: errTxt(e) }); }
+    } catch (e) { typing(false); logQ(text, 'err-' + ((e && e.code) || 'x'), ''); addMsg(fb() || { r: 'm', t: errTxt(e) }); }
     busy = false; refreshLim();
   };
 
@@ -185,7 +211,7 @@ ${TONES[t] || TONES.friendly}
   const tAi = () => {
     if (!ACF) { ACF = SL.load('aiCfg', null) || { key: '', model: 'gemini-2.5-flash', on: true, n: 0, img: 0 }; loadCfg(true).then(c => { ACF = c; if (SL.tab === 'admin' && SL.aTab === 'aicfg') SL.render(true); }); }
     const c = ACF;
-    return `<div class="card"><h3 style="margin:0 0 6px">🤖 إعدادات AI صلاتي <small class="muted">(v1.36.3)</small></h3>
+    return `<div class="card"><h3 style="margin:0 0 6px">🤖 إعدادات AI صلاتي <small class="muted">(v1.37.1)</small></h3>
       <div class="small muted" style="line-height:1.9">ضع مفتاح Gemini هنا وسيعمل المساعد فوراً لكل الطلاب. المفتاح يُحفظ في إعدادات التطبيق ويقرأه التطبيق من الجهاز، فاستخدم مفتاحاً مجانياً (بدون بطاقة) وقيّده بموقعك كما يلي.</div>
       <label class="f">مفتاح Gemini API<input id="aiK" type="password" dir="ltr" autocomplete="off" value="${E(c.key)}" placeholder="AIza..."></label>
       <label class="f">اسم النموذج<input id="aiM" dir="ltr" value="${E(c.model || 'gemini-2.5-flash')}"></label>
@@ -198,6 +224,30 @@ ${TONES[t] || TONES.friendly}
   SL.act.aiSave = () => { const v = grabA(); if (v.key && v.key.length < 20) return ui.toast('المفتاح قصير — انسخه كاملاً', 4000); ACF = Object.assign({}, v, { t: Date.now() }); SL.save('aiCfg', ACF); SL.queue('settings', 'ai', Object.assign({}, v, { ts: Date.now() }), { merge: true }); ui.toast('تم الحفظ ✓ يعمل للطلاب خلال دقائق'); };
   SL.act.aiTest = async () => { const v = grabA(); if (!v.key) return ui.toast('اكتب المفتاح أولاً'); ui.toast('جارٍ الاختبار…', 1500); try { const t = await gem(v, 'أجب بكلمة واحدة.', [{ role: 'user', parts: [{ text: 'قل: تمام' }] }]); ui.toast('✅ المفتاح يعمل — الرد: ' + t.slice(0, 30), 4500); } catch (e) { ui.toast(e && e.code === 'key' ? '❌ ' + (/not found|NOT_FOUND/i.test(e.info || '') ? 'اسم النموذج غير صحيح — جرّب gemini-flash-latest' : /expired/i.test(e.info || '') ? 'المفتاح منتهي' : 'المفتاح مرفوض من جوجل') + ' | ' + String(e.info || '').replace(/\s+/g, ' ').slice(0, 110) : e && e.code === 'busy' ? '⚠️ المفتاح سليم لكن الخدمة مشغولة/وصلت للحد' : '❌ فشل الاختبار', 5000); } };
   (SL.xTabs = SL.xTabs || []).push(['aicfg', '🤖 إعدادات AI', tAi]);
+
+
+  /* ---------- تبويب الإدارة: أسئلة الطلاب ---------- */
+  let LG = null, LGF = '', LGS = '', LGL = false;
+  const SRC = { ai: ['🤖', 'ذكاء اصطناعي'], 'ai-img': ['📷', 'صورة'], news: ['📰', 'أخبار'], faq: ['💬', 'جاهز'], kb: ['❓', 'شرح التطبيق'], local: ['📊', 'محلي'], bad: ['⚠️', 'إساءة'] };
+  const lgLoad = async () => { LGL = true; try { const q = SL.fs().collection('aiLogs').orderBy('ts', 'desc').limit(300); const s = await SL.getOnce(q); LG = []; s.forEach(d => LG.push(d.data())); } catch (e) { LG = LG || []; ui.toast('تعذّر تحميل السجل'); } LGL = false; if (SL.tab === 'admin' && SL.aTab === 'aiq') SL.render(true); };
+  const tAiQ = () => {
+    if (!LG && !LGL) lgLoad();
+    if (!LG) return '<div class="card muted">جارٍ تحميل الأسئلة…</div>';
+    const by = {}; LG.forEach(x => { const k = x.sid || x.name || '?'; (by[k] = by[k] || { name: x.name || k, n: 0, bad: 0, last: 0 }); by[k].n++; if (x.src === 'bad') by[k].bad++; by[k].last = Math.max(by[k].last, x.ts || 0); });
+    const users = Object.keys(by).sort((a, b) => by[b].n - by[a].n);
+    const rows = LG.filter(x => (!LGF || x.src === LGF || (LGF === 'ai' && /^ai|news/.test(x.src)) || (LGF === 'err' && /^err/.test(x.src))) && (!LGS || (x.sid || x.name) === LGS));
+    const dt = t => { const d = new Date(t || 0); return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); };
+    const chip = (v, l) => `<button class="chip ${LGF === v ? 'on' : ''}" data-act="aiqF" data-f="${v}">${l}</button>`;
+    return `<div class="card"><h3 style="margin:0 0 8px">📋 أسئلة الطلاب لـ AI صلاتي <small class="muted">(آخر ${N(LG.length)})</small></h3>
+      <div class="row" style="gap:6px;flex-wrap:wrap">${chip('', 'الكل')}${chip('ai', '🤖 ذكاء اصطناعي')}${chip('faq', '💬 جاهز')}${chip('bad', '⚠️ إساءة')}${chip('err', '❌ أخطاء')}<button class="btn sec" data-act="aiqR">🔄</button></div>
+      <div class="small muted" style="margin:8px 0 4px">الأكثر سؤالاً (اضغط للتصفية):</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap">${users.slice(0, 12).map(k => `<button class="chip ${LGS === k ? 'on' : ''}" data-act="aiqU" data-u="${E(k)}">${E(by[k].name)} · ${N(by[k].n)}${by[k].bad ? ' ⚠️' + N(by[k].bad) : ''}</button>`).join('')}${LGS ? '<button class="chip" data-act="aiqU" data-u="">✕ الكل</button>' : ''}</div></div>
+      ${rows.length ? rows.slice(0, 120).map(x => { const s = SRC[x.src] || ['❌', 'خطأ']; return `<div class="card" style="padding:10px"><div class="small muted">${s[0]} ${s[1]} · <b>${E(x.name || '—')}</b> · ${dt(x.ts)}</div><div style="margin:4px 0;font-weight:700">${E(x.q)}</div>${x.a ? `<div class="small muted" style="line-height:1.7">${E(String(x.a).replace(/[*_#]/g, '').slice(0, 140))}…</div>` : ''}</div>`; }).join('') : '<div class="card muted">لا توجد أسئلة بعد.</div>'}`;
+  };
+  SL.act.aiqF = el => { LGF = el.dataset.f || ''; SL.render(true); };
+  SL.act.aiqU = el => { LGS = el.dataset.u || ''; SL.render(true); };
+  SL.act.aiqR = () => { LG = null; lgLoad(); };
+  (SL.xTabs = SL.xTabs || []).push(['aiq', '📋 أسئلة AI', tAiQ]);
 
   /* ---------- مدخل من الرئيسية ---------- */
   (SL.EXTRA_TOOLS = SL.EXTRA_TOOLS || []).push({ id: 'ai', ic: '🤖', n: 'AI صلاتي', c1: '#7c4dff', c2: '#3f1dcb', act: 'aiOpen' });
