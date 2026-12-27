@@ -99,7 +99,49 @@
   const md = s => E(String(s)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^- (.+)$/gm, '<span class="aiLi">• $1</span>').replace(/\n/g, '<br>').replace(/(<\/span>)<br>/g, '$1');
   const bub = m => `<div class="aiB ${m.r === 'u' ? 'u' : 'm'}">${m.img ? `<img src="${m.img}" alt="">` : ''}<div>${m.h ? m.t : md(m.t)}</div>${m.f ? `<div class="aiD">${DISC}</div>` : ''}</div>`;
   const lim = () => { const l = left(); return `<div class="aiLim">متبقّي لك اليوم: <b class="num">${N(l.n)}</b> رسالة · <b class="num">${N(l.img)}</b> صورة${l.reset ? ` · يتجدد بعد ${resetTxt()}` : ' · يتجدد تلقائياً كل ٢٤ ساعة'}</div>`; };
-  const view = () => `<div class="aiW">
+  /* ---------- الشكل النيون ---------- */
+  (() => { if (document.getElementById('aiNeon')) return; const st = document.createElement('style'); st.id = 'aiNeon'; st.textContent = `
+  #fvB.aiNeonBody{background:radial-gradient(120% 50% at 50% -8%,rgba(255,43,214,.28),transparent 60%),radial-gradient(90% 45% at 100% 100%,rgba(0,240,255,.2),transparent 60%),#05060f!important;color:#e9f1ff}
+  .aiW.nx{--na:#00f0ff;--nb:#ff2bd6;--nc:#b6ff3c;--nd:#ffd23f;--nm:#8a94b8;position:relative}
+  .nx .nxHead{display:flex;align-items:center;gap:10px;padding:2px 0 8px}
+  .nx .nxLogo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:#0a0f24;border:1.5px solid var(--na);box-shadow:0 0 14px var(--na),inset 0 0 14px rgba(0,240,255,.35);animation:nxPulse 2.4s ease-in-out infinite}
+  .nx h2{margin:0;font-size:21px;font-weight:800;color:#fff;text-shadow:0 0 6px var(--na),0 0 18px var(--na);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .nx h2 span{color:var(--nb);text-shadow:0 0 8px var(--nb),0 0 22px var(--nb)}
+  .nx h2 em{font:700 10px/1 monospace;letter-spacing:2px;font-style:normal;color:var(--nc);border:1px solid var(--nc);border-radius:6px;padding:4px 6px;text-shadow:0 0 8px var(--nc);box-shadow:0 0 10px rgba(182,255,60,.5);direction:ltr;animation:nxFlick 3.2s infinite}
+  .nx .nxS{font-size:11.5px;color:var(--nm)}
+  .nx .nxLive{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font:700 10px/1 monospace;color:var(--nc);border:1px solid var(--nc);padding:5px 8px;border-radius:99px;box-shadow:0 0 10px rgba(182,255,60,.5);direction:ltr}
+  .nx .nxLive i{width:7px;height:7px;border-radius:50%;background:var(--nc);box-shadow:0 0 8px var(--nc);animation:nxBlink 1.1s infinite}
+  .nx .nxTape{margin:2px 0 10px;border-block:1px solid var(--nb);background:#0a0a1c;box-shadow:0 0 14px rgba(255,43,214,.5);overflow:hidden;height:30px;display:flex;align-items:center;direction:ltr}
+  .nx .nxTrack{display:flex;white-space:nowrap;width:max-content;animation:nxMarq 22s linear infinite}
+  .nx .nxTrack span{font:700 12px/1 monospace;letter-spacing:2px;color:var(--na);text-shadow:0 0 8px var(--na)}
+  .nx .nxTrack b{color:var(--nb);text-shadow:0 0 8px var(--nb);margin:0 12px}
+  .nx .aiTone,.nx .aiQ{padding:8px 6px 10px}
+  .nx .aiTone button,.nx .aiQ button{background:rgba(0,240,255,.08);color:var(--na);border:1px solid var(--na);box-shadow:0 0 10px rgba(0,240,255,.35);font-weight:700}
+  .nx .aiQ button:nth-child(4n+2),.nx .aiTone button:nth-child(4n+2){color:var(--nb);border-color:var(--nb);background:rgba(255,43,214,.08);box-shadow:0 0 10px rgba(255,43,214,.35)}
+  .nx .aiQ button:nth-child(4n+3),.nx .aiTone button:nth-child(4n+3){color:var(--nc);border-color:var(--nc);background:rgba(182,255,60,.08);box-shadow:0 0 10px rgba(182,255,60,.35)}
+  .nx .aiQ button:nth-child(4n),.nx .aiTone button:nth-child(4n){color:var(--nd);border-color:var(--nd);background:rgba(255,210,63,.08);box-shadow:0 0 10px rgba(255,210,63,.35)}
+  .nx .aiTone button.on{background:linear-gradient(135deg,var(--nb),#7a2bff);color:#fff;border-color:transparent;box-shadow:0 0 14px var(--nb)}
+  .nx .aiB.m{background:#0b1030;color:#e9f1ff;border:1px solid var(--na);box-shadow:0 0 16px rgba(0,240,255,.3)}
+  .nx .aiB.u{background:linear-gradient(135deg,var(--nb),#7a2bff);color:#fff;box-shadow:0 0 18px rgba(255,43,214,.5)}
+  .nx .aiD{border-top-color:rgba(0,240,255,.3);color:var(--nm)}
+  .nx .aiDots i{background:var(--nc);box-shadow:0 0 8px var(--nc)}
+  .nx .aiBar{background:linear-gradient(transparent,#05060f 30%)}
+  .nx .aiLim{color:var(--nm)}
+  .nx .aiRow textarea{background:#070a1d;color:#e9f1ff;border:1.5px solid var(--na);box-shadow:0 0 16px rgba(0,240,255,.4),inset 0 0 12px rgba(0,240,255,.12)}
+  .nx .aiRow textarea:focus{outline:0;border-color:var(--nb);box-shadow:0 0 20px rgba(255,43,214,.6)}
+  .nx .aiCam{background:#0a0f24;border:1px solid #2b3560;color:#fff}
+  .nx .aiSend{background:linear-gradient(135deg,var(--na),var(--nb));color:#021;box-shadow:0 0 14px var(--nb);animation:nxPulse 2.2s ease-in-out infinite}
+  .gmApp[data-t="ai"] .ic{box-shadow:0 0 14px #00f0ff,0 0 26px rgba(255,43,214,.7);animation:nxPulse 2.2s ease-in-out infinite}
+  @keyframes nxMarq{to{transform:translateX(-50%)}}
+  @keyframes nxPulse{50%{filter:brightness(1.35);transform:scale(1.04)}}
+  @keyframes nxBlink{50%{opacity:.25}}
+  @keyframes nxFlick{0%,92%,100%{opacity:1}94%{opacity:.4}96%{opacity:1}98%{opacity:.5}}
+  @media (prefers-reduced-motion:reduce){.nx *,.gmApp[data-t="ai"] .ic{animation:none!important}}`; document.head.appendChild(st);
+    const o = SL.fvOpen; if (o && !o._nx) { SL.fvOpen = function () { const r = o.apply(this, arguments); const b = $('#fvB'); if (b) b.classList.remove('aiNeonBody'); return r; }; SL.fvOpen._nx = 1; } })();
+
+  const view = () => `<div class="aiW nx">
+    <div class="nxHead"><div class="nxLogo">🤖</div><div class="nxT"><h2>AI <span>صلاتي</span> <em>MARWAN DEV</em></h2><div class="nxS">مساعدك الذكي لأشبال الفجر</div></div><div class="nxLive"><i></i>ONLINE</div></div>
+    <div class="nxTape" aria-hidden="true"><div class="nxTrack">${'<span>AI SALATY <b>◆</b> MARWAN DEV <b>◆</b> ASHBAL AL-FAJR <b>◆</b> </span>'.repeat(6)}</div></div>
     <div class="aiTone">${D.tones.map(t => `<button class="${tone === t[0] ? 'on' : ''}" data-act="aiTone" data-t="${t[0]}">${t[1]}</button>`).join('')}<button data-act="aiNew" title="محادثة جديدة">🗑️</button></div>
     <div class="aiQ">${[['📊 تقريري', 'تقريري'], ['🏆 أحسن الناس', 'مين أحسن الناس في التطبيق؟'], ['📰 أخبار اليوم', '@news'], ['❓ شرح التطبيق', 'اشرح لي أقسام التطبيق'], ['🕌 سؤال ديني', 'ما حكم ']].map(c => `<button data-act="aiQuick" data-q="${E(c[1])}">${c[0]}</button>`).join('')}</div>
     <div id="aiMsgs">${chat.length ? chat.map(bub).join('') : `<div class="aiB m"><div>السلام عليكم 🤍 أنا <b>AI صلاتي</b>. أشرح لك التطبيق، وأعطيك تقريراً عن التزامك، وأجيب عن أسئلة الدين والمعلومات العامة، وأفهم الصور أيضاً.<br><small>أنا مساعد آلي ولست مفتياً — الفتاوى الخاصة ترجع لأهل العلم.</small></div></div>`}</div>
@@ -198,7 +240,7 @@ ${TONES[t] || TONES.friendly}
     busy = false; refreshLim();
   };
 
-  SL.act.aiOpen = () => { SL.fvOpen('🤖 AI صلاتي', view()); setTimeout(() => { scroll(); const t = $('#aiIn'); if (t) { t.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); SL.act.aiSend(); } }); t.addEventListener('input', () => { t.style.height = 'auto'; t.style.height = Math.min(110, t.scrollHeight) + 'px'; }); } const f = $('#aiFile'); if (f) f.addEventListener('change', async () => { const file = f.files && f.files[0]; f.value = ''; if (!file) return; try { pendingImg = await shrink(file); const p = $('#aiPrev'); if (p) p.innerHTML = `<div class="aiPv"><img src="${pendingImg}" alt=""><button data-act="aiNoImg">✕</button></div>`; } catch (e) { ui.toast('تعذّر قراءة الصورة'); } }); }, 50); };
+  SL.act.aiOpen = () => { SL.fvOpen('🤖 AI صلاتي', view()); { const fb = $('#fvB'); if (fb) fb.classList.add('aiNeonBody'); } setTimeout(() => { scroll(); const t = $('#aiIn'); if (t) { t.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); SL.act.aiSend(); } }); t.addEventListener('input', () => { t.style.height = 'auto'; t.style.height = Math.min(110, t.scrollHeight) + 'px'; }); } const f = $('#aiFile'); if (f) f.addEventListener('change', async () => { const file = f.files && f.files[0]; f.value = ''; if (!file) return; try { pendingImg = await shrink(file); const p = $('#aiPrev'); if (p) p.innerHTML = `<div class="aiPv"><img src="${pendingImg}" alt=""><button data-act="aiNoImg">✕</button></div>`; } catch (e) { ui.toast('تعذّر قراءة الصورة'); } }); }, 50); };
   SL.act.aiSend = () => { const t = $('#aiIn'), img = pendingImg; pendingImg = null; const p = $('#aiPrev'); if (p) p.innerHTML = ''; send(t ? t.value : '', img); };
   SL.act.aiQuick = el => { const q = el.dataset.q; if (q === '@news') return send('', null, 'news'); if (q.slice(-1) === ' ') { const t = $('#aiIn'); if (t) { t.value = q; t.focus(); } return; } send(q); };
   SL.act.aiPick = () => { const f = $('#aiFile'); if (f) f.click(); };
@@ -212,7 +254,7 @@ ${TONES[t] || TONES.friendly}
   const tAi = () => {
     if (!ACF) { ACF = SL.load('aiCfg', null) || { key: '', model: 'gemini-2.5-flash', on: true, n: 0, img: 0 }; loadCfg(true).then(c => { ACF = c; if (SL.tab === 'admin' && SL.aTab === 'aicfg') SL.render(true); }); }
     const c = ACF;
-    return `<div class="card"><h3 style="margin:0 0 6px">🤖 إعدادات AI صلاتي <small class="muted">(v1.38.0)</small></h3>
+    return `<div class="card"><h3 style="margin:0 0 6px">🤖 إعدادات AI صلاتي <small class="muted">(v1.39.0)</small></h3>
       <div class="small muted" style="line-height:1.9">ضع مفتاح Gemini هنا وسيعمل المساعد فوراً لكل الطلاب. المفتاح يُحفظ في إعدادات التطبيق ويقرأه التطبيق من الجهاز، فاستخدم مفتاحاً مجانياً (بدون بطاقة) وقيّده بموقعك كما يلي.</div>
       <label class="f">مفتاح Gemini API<input id="aiK" type="password" dir="ltr" autocomplete="off" value="${E(c.key)}" placeholder="AIza..."></label>
       <label class="f">اسم النموذج<input id="aiM" dir="ltr" value="${E(c.model || 'gemini-2.5-flash')}"></label>
@@ -251,5 +293,5 @@ ${TONES[t] || TONES.friendly}
   (SL.xTabs = SL.xTabs || []).push(['aiq', '📋 أسئلة AI', tAiQ]);
 
   /* ---------- مدخل من الرئيسية ---------- */
-  (SL.EXTRA_TOOLS = SL.EXTRA_TOOLS || []).push({ id: 'ai', ic: '🤖', n: 'AI صلاتي', c1: '#7c4dff', c2: '#3f1dcb', act: 'aiOpen' });
+  (SL.EXTRA_TOOLS = SL.EXTRA_TOOLS || []).push({ id: 'ai', ic: '🤖', n: 'AI صلاتي', c1: '#00c8ff', c2: '#ff2bd6', act: 'aiOpen' });
 })(window.SL);
